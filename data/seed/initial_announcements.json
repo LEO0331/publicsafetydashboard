@@ -3,6 +3,402 @@
   "generatedFrom": "Taipei DOT public PDF announcements from the official 酒駕及拒測累犯公布專區 PageSize=105 listing; seed includes matching regular 公布名單 PDFs and excludes the separate 三次以上且設籍本市者 subtype. It stores parsed rows only, not PDF binaries or photos.",
   "sources": [
     {
+      "title": "115.11.25臺北市酒駕及拒測累犯公布名單",
+      "sourceUrl": "https://dot.gov.taipei/News.aspx?n=8E3A7133A22A0C79&sms=97D77E8D19D60170",
+      "pdfUrl": "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvMzkwL3JlbGZpbGUvNTgyNDQvOTc0NjAxNi9jMDI1ZDI5YS1iMDQwLTQ1MWQtYWVmMi00ZTA4OTgzMTRhYWEucGRm&n=MTE1LjExLjI16Ie65YyX5biC6YWS6aeV5Y%2bK5ouS5ris57Sv54qv5YWs5biD5ZCN5ZauLnBkZg%3d%3d&icon=.pdf",
+      "publishedDate": 1795564800000,
+      "contentHash": "93022c4c05c6297cdc048f281b58ea8f38075e2392b22af3ebbe095c3bd46522",
+      "records": [
+        {
+          "sequenceNo": "1",
+          "name": "李鈺揚",
+          "violationDate": 1758758400000,
+          "lawArticle": "第35條第5 項",
+          "locationText": "石牌路一段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內第3次以上違反第4項規 定 （拒測）",
+          "violationCount": 3,
+          "violationTypes": [
+            "拒測"
+          ],
+          "alcoholMgPerL": null,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "2",
+          "name": "邱奕翔",
+          "violationDate": 1758931200000,
+          "lawArticle": "第35條第5 項",
+          "locationText": "中山北路二段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內第3次以上違反第4項規 定 （拒測）",
+          "violationCount": 3,
+          "violationTypes": [
+            "拒測"
+          ],
+          "alcoholMgPerL": null,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "3",
+          "name": "沈宏禧",
+          "violationDate": 1754611200000,
+          "lawArticle": "第35條第5 項",
+          "locationText": "艋舺大道",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內第2次違反第4項規定 (無照) （拒測）",
+          "violationCount": 2,
+          "violationTypes": [
+            "拒測",
+            "無照"
+          ],
+          "alcoholMgPerL": null,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "4",
+          "name": "簡志忠",
+          "violationDate": 1755302400000,
+          "lawArticle": "第35條第5 項",
+          "locationText": "莊敬路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內第2次違反第4項規定 (無照) （拒測）",
+          "violationCount": 2,
+          "violationTypes": [
+            "拒測",
+            "無照"
+          ],
+          "alcoholMgPerL": null,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "5",
+          "name": "趙彥欽",
+          "violationDate": 1756771200000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "民權西路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.16mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.16,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "6",
+          "name": "林紹維",
+          "violationDate": 1756857600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "延平北路三段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.52mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.52,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "7",
+          "name": "陳棟樑",
+          "violationDate": 1756166400000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "中興橋",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定第3次 以上(酒駕) （0.24mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.24,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "8",
+          "name": "蘇信豪",
+          "violationDate": 1756166400000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "市民大道一段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定第3次 以上(酒駕) （0.25mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.25,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "9",
+          "name": "陳立昌",
+          "violationDate": 1756857600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "濱江街",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.52mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.52,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "10",
+          "name": "王嘉宸",
+          "violationDate": 1757289600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "承德路三段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.16mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.16,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "11",
+          "name": "林益新",
+          "violationDate": 1758153600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "民生東路一段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.24mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.24,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "12",
+          "name": "李建民",
+          "violationDate": 1758326400000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "龍江路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.30mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.3,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "13",
+          "name": "陳彥甫",
+          "violationDate": 1758326400000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "華江橋機車道",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （0.76mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.76,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "14",
+          "name": "王治源",
+          "violationDate": 1759104000000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "木柵路三段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項規定(無照) 第3次以上(酒駕) （1.47mg/L）",
+          "violationCount": 3,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 1.47,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "15",
+          "name": "翁政新",
+          "violationDate": 1758153600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "瑞光路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內違反第一項第2次(先吸 食毒品、後酒駕) (無照)（0.43mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕",
+            "毒駕/藥駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.43,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "16",
+          "name": "張尚文",
+          "violationDate": 1755907200000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "信安街",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （1.18mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 1.18,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "17",
+          "name": "唐子翔",
+          "violationDate": 1756857600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "忠孝橋",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （0.74mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.74,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "18",
+          "name": "陳暐晴",
+          "violationDate": 1757462400000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "萬大路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （0.67mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.67,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "19",
+          "name": "簡敬祐",
+          "violationDate": 1758844800000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "北安路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （0.60mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.6,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "20",
+          "name": "劉韋辰",
+          "violationDate": 1757808000000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "林森南地下道",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （0.54mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.54,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "21",
+          "name": "胡宗仁",
+          "violationDate": 1758153600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "民權西路",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次(無照) （0.54mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕",
+            "無照"
+          ],
+          "alcoholMgPerL": 0.54,
+          "unlicensed": true,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        },
+        {
+          "sequenceNo": "22",
+          "name": "廖允晨",
+          "violationDate": 1755993600000,
+          "lawArticle": "第35條第3 項",
+          "locationText": "基隆路二段",
+          "factText": "汽機車駕駛人駕駛汽機車，於 十年內酒精濃度超過規定標準 第2次 （0.51mg/L）",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": 0.51,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1.0,
+          "needsReview": false
+        }
+      ]
+    },
+    {
       "title": "115.10.28臺北市酒駕及拒測累犯公布名單",
       "sourceUrl": "https://dot.gov.taipei/News.aspx?n=8E3A7133A22A0C79&sms=97D77E8D19D60170",
       "pdfUrl": "https://www-ws.gov.taipei/Download.ashx?u=LzAwMS9VcGxvYWQvMzkwL3JlbGZpbGUvNTgyNDQvOTcxOTgzMi9iOWJkYTdkMi0yNDU0LTQwMTEtYTQ5Yy0xOWQxYTAyMGViZmQucGRm&n=MTE1LjEwLjI46Ie65YyX5biC6YWS6aeV5Y%2bK5ouS5ris57Sv54qv5YWs5biD5ZCN5ZauLnBkZg%3d%3d&icon=.pdf",

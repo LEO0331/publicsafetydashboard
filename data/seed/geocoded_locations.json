@@ -2372,6 +2372,15 @@
       "geocodedAt": 1781074756848
     },
     {
+      "locationText": "木柵路三段",
+      "normalizedQuery": "臺北市 木柵路三段",
+      "lat": 24.9886379,
+      "lng": 121.5669007,
+      "geocodeProvider": "nominatim",
+      "confidence": 0.05340790341039136,
+      "geocodedAt": 1796466561472
+    },
+    {
       "locationText": "木柵路五段",
       "normalizedQuery": "臺北市 木柵路五段",
       "lat": 25.0031235,
