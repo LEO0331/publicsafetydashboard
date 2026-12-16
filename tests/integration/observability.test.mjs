@@ -90,9 +90,9 @@ test("bounded JSON, timeout and CSV guards preserve normal export",async()=>{
   assert.equal((await parse(request("x".repeat(16385)))).status,413);
   const stalled=new Request("http://localhost",{method:"POST",body:new ReadableStream({start(){}}),duplex:"half"});
   await assert.rejects(readBoundedImportBody(stalled,32,10),ImportBodyTimeoutError);
-  const row={name:"=formula",violation_date:null,violation_count:2,violation_types_json:'["酒駕"]',location_text:"location",alcohol_mg_per_l:null,source_title:"source",pdf_url:null};
+  const row={violation_count:2,violation_types_json:"=formula",count:1};
   const csv=buildCsv([row]);assert.ok(csv.startsWith("\uFEFF"));assert.ok(csv.includes("\"'=formula\""));
-  assert.equal(buildCsv(Array(10001).fill(row)),null);assert.equal(buildCsv([{...row,name:"x".repeat(1000)}],512),null);
+  assert.equal(buildCsv(Array(10001).fill(row)),null);assert.equal(buildCsv([{...row,violation_types_json:"x".repeat(1000)}],512),null);
 });
 
 test("Phase 2 backup restores only validated completed pre-process windows", () => {

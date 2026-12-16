@@ -14,36 +14,7 @@ const LocationMap = dynamic(() => import("./LocationMap"), {
   loading: () => <div className="ledger-panel flex h-[520px] items-center justify-center text-sm text-[var(--muted)]">地圖載入中 / Loading map...</div>,
 });
 
-type Stats = {
-  totalRecords: number;
-  announcements: number;
-  needsReview: number;
-  latestPublishedDate: number | null;
-  latestDownloadedAt: number | null;
-  latestRecordUpdatedAt: number | null;
-  byCount: { value: number | null; count: number }[];
-  byType: { type: string; count: number }[];
-  topLocations: { location: string; count: number }[];
-};
-
-type RecordRow = { violation_count: number | null; violation_types_json: string; count: number };
-
-type RecordsResponse = {
-  rows: RecordRow[];
-  total: number;
-  page: number;
-  pageSize: number;
-};
-
-type LocationItem = {
-  location: string;
-  count: number;
-  lat: number | null;
-  lng: number | null;
-  dateMin: number | null;
-  dateMax: number | null;
-  types: { type: string; count: number }[];
-};
+import { type Stats, type AggregateRow as RecordRow, type LocationItem, fetchValidated, isStats, isRecords, isLocations } from "./publicContracts";
 
 function statLine(items: { value?: number | null; type?: string; count: number }[] | undefined, language: Language) {
   if (!items?.length) return dashboardCopy[language].noData;
@@ -67,6 +38,7 @@ export default function Dashboard() {
   const [activeTab, setActiveTab] = useState<"table" | "map">("table");
   const [filters, setFilters] = useState({ violationCount: "", type: "", location: "", dateFrom: "", dateTo: "" });
   const [isLoading, setIsLoading] = useState(true);
+  const [requestError, setRequestError] = useState(false);
   const t = dashboardCopy[language];
 
   const query = useMemo(() => {
@@ -355,6 +327,7 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {requestError && <p role="alert" className="p-3 text-red-700">{language === "zh" ? "資料讀取失敗，請重新整理。" : "Data unavailable. Refresh to retry."}</p>}
         {activeTab === "table" ? (
           <div className="ledger-panel overflow-x-auto">
             <table className="w-full min-w-[480px] border-collapse text-sm">

@@ -7,7 +7,7 @@ test.describe("互動式 QA 檢查", () => {
     await page.goto("/");
     await expect(page.getByTestId("dashboard-page")).toBeVisible();
     await expect(page.getByRole("heading", { name: "臺北市酒駕／毒駕／拒測累犯教育儀表板" })).toBeVisible();
-    await expect(page.getByTestId("total-records")).toHaveText("3");
+    await expect(page.getByTestId("total-records")).toHaveText("2");
     await expect(page.getByTestId("filter-violation-count")).toBeVisible();
 
     const fit = await page.evaluate(() => ({
@@ -25,7 +25,7 @@ test.describe("互動式 QA 檢查", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
     await expect(page.getByTestId("dashboard-page")).toBeVisible();
-    await expect(page.getByTestId("total-records")).toHaveText("3");
+    await expect(page.getByTestId("total-records")).toHaveText("2");
 
     await page.getByTestId("filter-location").fill("不存在路名");
     await page.getByTestId("apply-filters").click();
@@ -40,7 +40,7 @@ test.describe("互動式 QA 檢查", () => {
 
     await page.getByTestId("language-en").click();
     await expect(page.getByRole("heading", { name: /Taipei Repeat DUI/ })).toBeVisible();
-    await expect(page.getByTestId("visible-record-count")).toHaveText("Showing 3 of 3 records, page 1 of 1");
+    await expect(page.getByTestId("visible-record-count")).toHaveText("Showing 2 of 2 groups, page 1 of 1");
     await expect(page.getByTestId("records-prev-page")).toBeDisabled();
     await expect(page.getByTestId("records-next-page")).toBeDisabled();
     await expect(page.getByTestId("records-page-jump-input")).toBeDisabled();

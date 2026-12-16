@@ -94,6 +94,9 @@ class AnnouncementReviewTests(unittest.TestCase):
         with patch.object(import_pdf, "download_pdf", return_value=(self.root / "test.pdf", NEW)), patch.object(
             import_pdf, "records_from_pdf", return_value=[record]
         ):
+            with self.assertRaisesRegex(ValueError, "reviewed replacement"):
+                import_pdf.import_pdf(OFFICIAL, None)
+            self.reviews.write_text(json.dumps([{"action": "replace", "pdfUrl": OFFICIAL, "previousSha256": OLD, "sha256": NEW}]))
             self.assertEqual(import_pdf.import_pdf(OFFICIAL, None), 1)
             self.assertEqual(self.read_records(), [(OFFICIAL, NEW, "Fixture", 1)])
             record.name = "Unmatched"

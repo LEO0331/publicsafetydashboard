@@ -15,11 +15,11 @@ for (const file of readdirSync(migrationsDir).filter((name) => name.endsWith(".s
 const date = (value) => new Date(`${value}T00:00:00Z`).getTime();
 
 const sourceA = db
-  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status) VALUES (?, ?, ?, ?, ?) RETURNING id")
-  .get("115.05.23 臺北市酒駕累犯公告", "https://example.test/source-a", "https://example.test/a.pdf", date("2026-05-23"), "parsed");
+  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status, content_hash, publication_approved) VALUES (?, ?, ?, ?, ?, ?, 1) RETURNING id")
+  .get("115.05.23 臺北市酒駕累犯公告", "https://example.test/source-a", "https://dot.gov.taipei/fixture-a.pdf", date("2026-05-23"), "parsed", "a".repeat(64));
 const sourceB = db
-  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status) VALUES (?, ?, ?, ?, ?) RETURNING id")
-  .get("115.05.24 臺北市拒測累犯公告", "https://example.test/source-b", "https://example.test/b.pdf", date("2026-05-24"), "parsed");
+  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status, content_hash, publication_approved) VALUES (?, ?, ?, ?, ?, ?, 1) RETURNING id")
+  .get("115.05.24 臺北市拒測累犯公告", "https://example.test/source-b", "https://dot.gov.taipei/fixture-b.pdf", date("2026-05-24"), "parsed", "b".repeat(64));
 
 const insertRecord = db.prepare(`
   INSERT INTO offender_records

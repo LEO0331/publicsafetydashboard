@@ -6,11 +6,11 @@ test.describe("核心業務流程", () => {
     await page.goto("/");
 
     await expect(page.getByTestId("dashboard-page")).toBeVisible();
-    await expect(page.getByTestId("total-records")).toHaveText("3");
+    await expect(page.getByTestId("total-records")).toHaveText("2");
     await expect(page.getByTestId("announcement-count")).toHaveText("2");
     await expect(page.getByText("忠孝東路一段：2 筆")).toBeVisible();
-    await expect(page.getByTestId("record-row")).toHaveCount(3);
-    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 3 / 3 筆，第 1 / 1 頁");
+    await expect(page.getByTestId("record-row")).toHaveCount(2);
+    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 2 / 2 組，第 1 / 1 頁");
     await expect(page.getByTestId("data-freshness")).toContainText("待人工檢查");
     await expect(page.getByTestId("needs-review-count")).toHaveText("1");
     await expect(page.getByTestId("records-prev-page")).toBeDisabled();
@@ -23,10 +23,10 @@ test.describe("核心業務流程", () => {
     await page.getByTestId("filter-location").fill("忠孝");
     await page.getByTestId("apply-filters").click();
 
-    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 1 / 1 筆，第 1 / 1 頁");
+    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 1 / 1 組，第 1 / 1 頁");
     await expect(page.getByTestId("record-row")).toHaveCount(1);
     const filteredRow = page.getByTestId("record-row").first();
-    await expect(filteredRow).toContainText("陳小安");
+    await expect(filteredRow).not.toContainText("陳小安");
     await expect(filteredRow).toContainText("第 4 次");
     await expect(filteredRow).toContainText("酒駕、無照");
 
@@ -35,15 +35,15 @@ test.describe("核心業務流程", () => {
     expect(records.headers()["cache-control"]).toContain("no-store");
     const body = await records.json();
     expect(body.total).toBe(1);
-    expect(body.rows[0].name).toBe("陳小安");
+    expect(body.rows[0]).toEqual({ violation_count: 4, violation_types_json: '["酒駕","無照"]', count: 1 });
 
     const csv = await request.get("/api/records/export.csv?type=酒駕");
     expect(csv.ok()).toBeTruthy();
     expect(csv.headers()["content-type"]).toContain("text/csv");
     expect(csv.headers()["cache-control"]).toContain("no-store");
     const csvBody = await csv.text();
-    expect(csvBody).toContain('"name","violation_date"');
-    expect(csvBody).toContain("王小明");
+    expect(csvBody).toContain('"violation_count","violation_types","count"');
+    expect(csvBody).not.toContain("王小明");
   });
 
   test("地圖資料以地點群組呈現，不以個人為單位", async ({ page, request }) => {
