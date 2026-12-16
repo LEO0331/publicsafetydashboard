@@ -15,6 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { useDashboardData } from "./useDashboardData";
+import type { Stats } from "./publicContracts";
 import LanguageToggle from "./LanguageToggle";
 import {
   dashboardCopy,
@@ -56,7 +57,11 @@ function statLine(
     .join(language === "zh" ? "、" : "; ");
 }
 
-export default function Dashboard() {
+export default function Dashboard({
+  initialStats,
+}: {
+  initialStats: Stats | null;
+}) {
   const { language, chooseLanguage } = usePersistedLanguage();
   const {
     stats,
@@ -75,7 +80,7 @@ export default function Dashboard() {
     submit,
     goToRecordPage,
     submitPageJump,
-  } = useDashboardData();
+  } = useDashboardData(initialStats);
   const t = dashboardCopy[language];
 
   return (
@@ -92,7 +97,7 @@ export default function Dashboard() {
       <header className="relative overflow-hidden border-b border-[var(--line)] bg-[var(--paper-strong)]">
         <div className="absolute inset-y-0 left-0 hidden w-4 notice-rail md:block" />
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-7 md:grid-cols-[1fr_auto] md:px-8 md:py-10">
-          <div className="animate-ledger-in">
+          <div>
             <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--civic-green)]">
               <span className="border border-[var(--civic-green)] px-2 py-1">
                 {t.badgeEducation}
@@ -106,7 +111,7 @@ export default function Dashboard() {
               {t.subtitle}
             </p>
           </div>
-          <div className="ledger-panel animate-ledger-in flex min-w-64 flex-col justify-between p-4 [animation-delay:120ms]">
+          <div className="ledger-panel flex min-w-64 flex-col justify-between p-4">
             <div className="flex items-center justify-between gap-3 text-xs font-semibold text-[var(--muted)]">
               <span>{t.dataMaintenance}</span>
               <LanguageToggle
@@ -118,6 +123,7 @@ export default function Dashboard() {
             <div className="mt-4 text-sm leading-6">{t.maintenanceText}</div>
             <Link
               href="/admin"
+              prefetch={false}
               className="focus-ring mt-5 inline-flex items-center justify-center gap-2 bg-[var(--ink)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--civic-green)]"
             >
               <RefreshCw size={16} />
@@ -131,7 +137,7 @@ export default function Dashboard() {
         id="dashboard-content"
         className="mx-auto grid max-w-7xl gap-3 px-4 py-5 md:grid-cols-5 md:px-8"
       >
-        <article className="ledger-panel animate-ledger-in p-4">
+        <article className="ledger-panel p-4">
           <div className="flex items-center justify-between text-sm text-[var(--muted)]">
             <span>{t.totalRecords}</span>
             <Database size={18} />
@@ -143,7 +149,7 @@ export default function Dashboard() {
             {stats?.totalRecords ?? 0}
           </div>
         </article>
-        <article className="ledger-panel animate-ledger-in p-4 [animation-delay:60ms]">
+        <article className="ledger-panel p-4">
           <div className="flex items-center justify-between text-sm text-[var(--muted)]">
             <span>{t.announcements}</span>
             <FileText size={18} />
@@ -155,19 +161,19 @@ export default function Dashboard() {
             {stats?.announcements ?? 0}
           </div>
         </article>
-        <article className="ledger-panel animate-ledger-in p-4 [animation-delay:120ms]">
+        <article className="ledger-panel p-4">
           <div className="text-sm text-[var(--muted)]">{t.byCount}</div>
           <div className="mt-3 text-sm leading-6">
             {statLine(stats?.byCount, language)}
           </div>
         </article>
-        <article className="ledger-panel animate-ledger-in p-4 [animation-delay:180ms]">
+        <article className="ledger-panel p-4">
           <div className="text-sm text-[var(--muted)]">{t.byType}</div>
           <div className="mt-3 text-sm leading-6">
             {statLine(stats?.byType, language)}
           </div>
         </article>
-        <article className="ledger-panel animate-ledger-in p-4 [animation-delay:240ms]">
+        <article className="ledger-panel p-4">
           <div className="flex items-center justify-between text-sm text-[var(--muted)]">
             <span>{t.dataFreshness}</span>
             <Clock3 size={18} />

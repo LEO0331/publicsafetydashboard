@@ -51,6 +51,4 @@ jobs:
       - run: python -m pip install --require-hashes -r requirements-dev.txt
       - run: python -m pytest tests/unit/test_publication_contract.py tests/unit/test_properties.py
       - run: mutmut run
-        env:
-          PYTHONPATH: ${{ github.workspace }}/scripts
       - run: mutmut results

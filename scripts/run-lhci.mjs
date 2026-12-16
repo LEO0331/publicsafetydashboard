@@ -45,6 +45,7 @@ try {
     ],
   });
   await fs.mkdir(".lighthouseci", { recursive: true });
+  const failures = [];
   for (const route of ["/", "/admin"]) {
     const results = [];
     for (let i = 0; i < 3; i++) {
@@ -93,7 +94,8 @@ try {
       );
       scores.sort((a, b) => a - b);
       console.log(route, category, scores);
-      assert.ok(scores[1] >= min, `Median ${category} below ${min}`);
+      if (scores[1] < min)
+        failures.push(`${route}: median ${category} below ${min}`);
     }
     for (const [audit, max] of [
       ["cumulative-layout-shift", 0.1],
@@ -103,12 +105,12 @@ try {
       const values = results
         .map((r) => r.audits[audit]?.numericValue)
         .sort((a, b) => a - b);
-      assert.ok(
-        values.every(Number.isFinite) && values[1] <= max,
-        `Median ${audit} exceeds ${max}`,
-      );
+      console.log(route, audit, values);
+      if (!values.every(Number.isFinite) || values[1] > max)
+        failures.push(`${route}: median ${audit} exceeds ${max}`);
     }
   }
+  assert.deepEqual(failures, [], "Lighthouse budgets failed");
 } finally {
   if (chrome) await chrome.kill();
   server.kill("SIGTERM");

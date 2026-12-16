@@ -6,8 +6,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
 
-from publication_contract import normalize_location, public_pdf, valid_coordinates, valid_digest, valid_types
+from scripts.publication_contract import normalize_location, public_pdf, valid_coordinates, valid_digest, valid_types
 from pdf_parser import records_from_pdf
 from unittest.mock import patch, MagicMock
 

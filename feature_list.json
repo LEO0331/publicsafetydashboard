@@ -535,7 +535,8 @@
         "Draft PR #24",
         "docs/assurance-roadmap.md",
         "docs/adr/0001-publication-boundary.md",
-        "49 Python and 24 Node integration tests passed at f240817; final release not yet verified"
+        "49 Python and 24 Node integration tests passed at f240817; final release not yet verified",
+        "3b69388: E2E, assurance, formal and TS mutation execution passed; Lighthouse, Trivy and Python mutation failed. CI repair candidate committed; final checks and runtime digest pin pending."
       ],
       "description": "Implement audited engineering backlog with explicit partial and owner-blocked items."
     }

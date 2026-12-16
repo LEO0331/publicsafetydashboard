@@ -39,3 +39,18 @@ test("synthetic aggregate table visual regression", async ({ page }) => {
     maxDiffPixelRatio: 0.005,
   });
 });
+test("approved aggregate statistics render without client JavaScript", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    const response = await page.goto("/");
+    expect(response?.headers()["cache-control"]).toContain("no-store");
+    await expect(page.getByTestId("total-records")).toHaveText("2");
+    await expect(page.getByTestId("announcement-count")).toHaveText("2");
+    await expect(page.getByText("忠孝東路一段：2 筆")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});

@@ -11,6 +11,12 @@ function walk(dir) {
 }
 const files = [...walk("src"), ...walk("app")].filter((p) => /\.tsx?$/.test(p));
 const errors = [];
+const graph = new Map(files.map((file) => [path.resolve(file), new Set()]));
+const compilerOptions = {
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  module: ts.ModuleKind.ESNext,
+};
+let edges = 0;
 for (const file of files) {
   const source = ts.createSourceFile(
     file,
@@ -23,7 +29,58 @@ for (const file of files) {
     /^["']use client["']/.test(source.text);
   const protectedRoute = /app\/api\/(admin\/(?!auth\/)|import\/)/.test(file);
   let observed = false;
+  function addEdge(spec) {
+    const resolved = ts.resolveModuleName(
+      spec,
+      path.resolve(file),
+      compilerOptions,
+      ts.sys,
+    ).resolvedModule?.resolvedFileName;
+    if (!resolved) {
+      if (spec.startsWith(".")) errors.push(file + ": unresolved " + spec);
+      return;
+    }
+    const target = path.resolve(resolved);
+    if (!graph.has(target)) return;
+    const outgoing = graph.get(path.resolve(file));
+    if (!outgoing.has(target)) {
+      outgoing.add(target);
+      edges++;
+    }
+    const relative = path
+      .relative(process.cwd(), target)
+      .split(path.sep)
+      .join("/");
+    if (
+      /^(src\/(server|db)\/)/.test(file) &&
+      /^(src\/components\/|app\/)/.test(relative)
+    )
+      errors.push(file + ": server-to-UI dependency " + spec);
+    if (client && /^src\/(server|db)\//.test(relative))
+      errors.push(file + ": client-to-server dependency " + spec);
+  }
   function visit(node) {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      !node.importClause?.isTypeOnly
+    )
+      addEdge(node.moduleSpecifier.text);
+    if (
+      ts.isExportDeclaration(node) &&
+      node.moduleSpecifier &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      !node.isTypeOnly
+    )
+      addEdge(node.moduleSpecifier.text);
+    if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        node.expression.getText(source) === "require") &&
+      node.arguments.length === 1 &&
+      ts.isStringLiteral(node.arguments[0])
+    )
+      addEdge(node.arguments[0].text);
     if (
       ts.isImportDeclaration(node) &&
       ts.isStringLiteral(node.moduleSpecifier)
@@ -64,5 +121,25 @@ for (const file of files) {
   if (protectedRoute && !observed)
     errors.push(file + ": missing protected wrapper");
 }
+assert.ok(graph.size > 0 && edges > 0, "Dependency graph is empty");
+const visiting = new Set();
+const visited = new Set();
+function checkCycles(file, chain = []) {
+  if (visiting.has(file)) {
+    errors.push(
+      "Runtime dependency cycle: " +
+        [...chain, file].map((p) => path.relative(process.cwd(), p)).join(" -> "),
+    );
+    return;
+  }
+  if (visited.has(file)) return;
+  visiting.add(file);
+  for (const target of graph.get(file)) checkCycles(target, [...chain, file]);
+  visiting.delete(file);
+  visited.add(file);
+}
+for (const file of graph.keys()) checkCycles(file);
 assert.deepEqual(errors, []);
-console.log("AST client/server and protected-route checks passed");
+console.log(
+  `AST boundaries and dependency graph passed (${graph.size} modules, ${edges} edges)`,
+);

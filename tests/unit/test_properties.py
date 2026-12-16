@@ -5,7 +5,8 @@ from hypothesis import given, settings, strategies as st
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from publication_contract import valid_coordinates, valid_types, normalize_location
+sys.path.insert(0, str(ROOT))
+from scripts.publication_contract import valid_coordinates, valid_types, normalize_location
 import math
 
 

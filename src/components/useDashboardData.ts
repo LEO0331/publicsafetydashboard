@@ -10,8 +10,8 @@ import {
   isLocations,
 } from "./publicContracts";
 const RECORD_PAGE_SIZE = 50;
-export function useDashboardData() {
-  const [stats, setStats] = useState<Stats | null>(null);
+export function useDashboardData(initialStats: Stats | null) {
+  const [stats, setStats] = useState<Stats | null>(initialStats);
   const [records, setRecords] = useState<RecordRow[]>([]);
   const [recordPage, setRecordPage] = useState(1);
   const [pageJump, setPageJump] = useState("1");
@@ -50,21 +50,28 @@ export function useDashboardData() {
 
   useEffect(() => {
     const controller = new AbortController();
-    void Promise.all([
-      fetchValidated("/api/stats", controller.signal, isStats),
-      fetchValidated("/api/locations", controller.signal, isLocations),
-    ])
-      .then(([nextStats, nextLocations]) => {
-        if (!controller.signal.aborted) {
-          setStats(nextStats);
-          setLocations(nextLocations);
-        }
+    void fetchValidated("/api/stats", controller.signal, isStats)
+      .then((nextStats) => {
+        if (!controller.signal.aborted) setStats(nextStats);
       })
       .catch(() => {
         if (!controller.signal.aborted) setRequestError(true);
       });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (activeTab !== "map") return;
+    const controller = new AbortController();
+    void fetchValidated("/api/locations", controller.signal, isLocations)
+      .then((nextLocations) => {
+        if (!controller.signal.aborted) setLocations(nextLocations);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setRequestError(true);
+      });
+    return () => controller.abort();
+  }, [activeTab]);
 
   useEffect(() => {
     const controller = new AbortController();
