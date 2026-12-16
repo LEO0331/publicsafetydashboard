@@ -12,6 +12,7 @@ export const sources = sqliteTable(
     downloadedAt: integer("downloaded_at", { mode: "timestamp_ms" }),
     contentHash: text("content_hash").unique(),
     parseStatus: text("parse_status").notNull().default("pending"),
+    publicationApproved: integer("publication_approved", { mode: "boolean" }).notNull().default(false),
     parseError: text("parse_error"),
     isHidden: integer("is_hidden", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(sql`(unixepoch() * 1000)`),

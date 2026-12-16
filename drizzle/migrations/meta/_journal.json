@@ -22,6 +22,13 @@
       "when": 1781071091071,
       "tag": "0002_odd_brother_voodoo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1797379200000,
+      "tag": "0003_publication_contract",
+      "breakpoints": true
     }
   ]
 }

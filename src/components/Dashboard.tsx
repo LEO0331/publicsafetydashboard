@@ -26,17 +26,7 @@ type Stats = {
   topLocations: { location: string; count: number }[];
 };
 
-type RecordRow = {
-  id: number;
-  name: string | null;
-  violation_date: number | null;
-  violation_count: number | null;
-  violation_types_json: string | null;
-  location_text: string | null;
-  alcohol_mg_per_l: number | null;
-  source_title: string;
-  pdf_url: string | null;
-};
+type RecordRow = { violation_count: number | null; violation_types_json: string; count: number };
 
 type RecordsResponse = {
   rows: RecordRow[];
@@ -367,7 +357,7 @@ export default function Dashboard() {
 
         {activeTab === "table" ? (
           <div className="ledger-panel overflow-x-auto">
-            <table className="w-full min-w-[980px] border-collapse text-sm">
+            <table className="w-full min-w-[480px] border-collapse text-sm">
               <thead className="bg-[var(--paper-strong)] text-left text-[var(--ink)]">
                 <tr>
                   {t.tableHeaders.map((header) => (
@@ -380,31 +370,21 @@ export default function Dashboard() {
               <tbody>
                 {isLoading ? (
                   <tr>
-                    <td className="p-6 text-center text-[var(--muted)]" colSpan={7}>
+                    <td className="p-6 text-center text-[var(--muted)]" colSpan={3}>
                       {t.loading}
                     </td>
                   </tr>
                 ) : records.length ? (
                   records.map((record) => (
-                    <tr key={record.id} className="border-t border-[var(--line)] transition hover:bg-[#fbf3e5]" data-testid="record-row">
-                      <td className="p-3">{record.name ?? t.notProvided}</td>
-                      <td className="p-3">{formatDate(record.violation_date, language, t.notProvided)}</td>
+                    <tr key={`${record.violation_count}:${record.violation_types_json}`} className="border-t border-[var(--line)]" data-testid="record-row">
                       <td className="p-3">{formatViolationCount(record.violation_count, language, t.unknown)}</td>
                       <td className="p-3">{formatViolationTypesJson(record.violation_types_json, language, t.unknown)}</td>
-                      <td className="p-3">{record.location_text ?? t.notProvided}</td>
-                      <td className="p-3">{record.alcohol_mg_per_l ? `${record.alcohol_mg_per_l} mg/L` : t.notProvided}</td>
-                      <td className="p-3">
-                        {record.pdf_url ? (
-                          <a href={record.pdf_url} className="focus-ring text-[var(--civic-blue)] underline decoration-[var(--line)] underline-offset-4 hover:text-[var(--signal-red)]" target="_blank" rel="noreferrer">
-                            {record.source_title}
-                          </a>
-                        ) : record.source_title}
-                      </td>
+                      <td className="p-3">{record.count}</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td className="p-8 text-center text-[var(--muted)]" colSpan={7}>
+                    <td className="p-8 text-center text-[var(--muted)]" colSpan={3}>
                       {t.emptyRecords}
                     </td>
                   </tr>

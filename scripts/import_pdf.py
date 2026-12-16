@@ -7,7 +7,8 @@ from pathlib import Path
 from sqlite3 import Connection
 
 from announcement_download import MAX_PDF_BYTES, PDF_HOSTS, fetch_announcement, read_bounded
-from announcement_reviews import load_reviews, withdrawn_or_superseded
+from announcement_reviews import is_public_announcement_pdf, load_reviews, withdrawn_or_superseded
+from crawl_sources import is_regular_repeat_offender_announcement
 from common import DATA_DIR, connect_db, content_hash, ensure_dirs, log_import, now_ms
 from pdf_parser import ParsedRecord, records_from_pdf
 from record_visibility import replacement_visibility
@@ -150,7 +151,12 @@ def import_pdf(
             raise ValueError("PDF contains no parsed records")
         with connect_db() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            prior = conn.execute("SELECT title, content_hash, parse_status, publication_approved FROM sources WHERE pdf_url = ?", (identity,)).fetchone()
+            if prior and prior["publication_approved"] and prior["content_hash"] != digest and not review:
+                raise ValueError("Changed approved content requires a reviewed replacement")
+            approved = bool(url and is_public_announcement_pdf(url) and (review or (prior and (prior["publication_approved"] or (prior["parse_status"] == "discovered" and is_regular_repeat_offender_announcement(prior["title"]))))))
             source_id = ensure_source(conn, identity, title, digest)
+            conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (int(approved), source_id))
             replace_records(conn, source_id, records)
     except Exception as exc:
         log_import(f"parse_error hash={digest} error={type(exc).__name__}")

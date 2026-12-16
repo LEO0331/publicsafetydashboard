@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from announcement_reviews import apply_withdrawals, load_reviews, withdrawn_or_superseded
+from announcement_reviews import apply_withdrawals, checked_digest, is_public_announcement_pdf, load_reviews, withdrawn_or_superseded
 from common import connect_db, now_ms
 from record_visibility import replacement_visibility
 
@@ -20,8 +20,6 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
         conn.execute("BEGIN IMMEDIATE")
         already_seeded = if_empty and conn.execute("SELECT 1 FROM offender_records LIMIT 1").fetchone() is not None
         apply_withdrawals(conn, reviews)
-        if already_seeded and not replacements:
-            return 0
 
         sources = json.loads(SEED_PATH.read_text(encoding="utf-8"))["sources"]
         if not for_refresh:
@@ -32,8 +30,9 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
             url = source["pdfUrl"]
             digest = source["contentHash"]
             review = replacements.get(url)
-            if already_seeded and not review:
-                continue
+            approved = int(is_public_announcement_pdf(url))
+            if approved:
+                checked_digest(digest)
             if withdrawn_or_superseded(reviews, url, digest) and not (
                 for_refresh and review and review.previous_sha256 == digest
             ):
@@ -59,6 +58,10 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 existing = stale_sources[0]
             if existing:
                 if already_seeded and existing["content_hash"] == digest and not stale_sources:
+                    conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, existing["id"]))
+                    continue
+                if already_seeded and not review and existing["content_hash"] is not None:
+                    # Never replace a different revision from a stale image without review.
                     continue
                 source_id = int(existing["id"])
                 conn.execute(
@@ -98,6 +101,7 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 )
                 source_id = int(cur.lastrowid)
 
+            conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, source_id))
             records = source["records"]
             identities = [(record["sequenceNo"], record["name"], record["violationDate"]) for record in records]
             flags = replacement_visibility(conn, source_id, identities)

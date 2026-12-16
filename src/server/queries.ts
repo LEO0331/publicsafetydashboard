@@ -1,5 +1,5 @@
 import { MAX_EXPORT_ROWS } from "./export-limits";
-import { isOfficialAnnouncementUrl } from "./announcement-import";
+import { PUBLIC_RECORD, PUBLIC_SOURCE, normalizeLocation, validTypes } from "../domain/publication";
 import { sqlite } from "./sqlite";
 
 export type RecordFilters = {
@@ -11,147 +11,76 @@ export type RecordFilters = {
   page?: string | null;
   pageSize?: string | null;
 };
+export type AggregateRow = { violation_count: number | null; violation_types_json: string; count: number };
 
-type RecordFields = {
-  name: string | null;
-  violation_date: number | null;
-  violation_count: number | null;
-  violation_types_json: string | null;
-  location_text: string | null;
-  alcohol_mg_per_l: number | null;
-  source_title: string;
-  import_url: string;
-};
-
-const publicRecordFields = `
-  r.name, r.violation_date, r.violation_count, r.violation_types_json,
-  r.location_text, r.alcohol_mg_per_l, s.title AS source_title, s.pdf_url AS import_url
-`;
-
-function isEncodedPdfReference(value: string | null) {
-  return !!value && /^[A-Za-z0-9+/]+={0,2}$/.test(value)
-    && Buffer.from(value, "base64").toString("utf8").toLowerCase().endsWith(".pdf");
-}
-
-function publicPdfUrl(value: string) {
-  if (!isOfficialAnnouncementUrl(value)) return null;
-  const url = new URL(value);
-  if (/\.pdf$/i.test(url.pathname)) return url.search === "" ? url.href : null;
-  if (url.pathname.toLowerCase() !== "/download.ashx") return null;
-  // Preserve Taipei's public download parameters without publishing arbitrary import query strings.
-  const params = url.searchParams;
-  return [...params.keys()].length === 3 && isEncodedPdfReference(params.get("u"))
-    && isEncodedPdfReference(params.get("n")) && params.get("icon") === ".pdf"
-    ? url.href
-    : null;
-}
-
-function withPublicCitation<T extends RecordFields>({ import_url, ...row }: T) {
-  return { ...row, pdf_url: publicPdfUrl(import_url) };
-}
-
-function dateToMs(value?: string | null, endOfDay = false): number | null {
+function dateToMs(value: string | null | undefined, end = false): number | null {
   if (!value) return null;
-  const date = new Date(`${value}T${endOfDay ? "23:59:59" : "00:00:00"}Z`);
-  return Number.isNaN(date.getTime()) ? null : date.getTime();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new SyntaxError("Invalid date");
+  const date = new Date(value + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== value) throw new SyntaxError("Invalid date");
+  return date.getTime() + (end ? 86399999 : 0);
 }
-
 function parseViolationTypes(value: string | null): string[] {
-  try {
-    const parsed = JSON.parse(value || "[]");
-    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
-  } catch {
-    return [];
-  }
+  return validTypes(value) ? JSON.parse(value!) : [];
 }
-
 function positiveInt(value: string | null | undefined, fallback: number) {
   const parsed = Number(value ?? fallback);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback;
 }
-
 function baseRecordWhere(filters: RecordFilters) {
-  const where = ["r.is_hidden = 0", "s.is_hidden = 0"];
+  const where = [PUBLIC_RECORD];
   const params: Record<string, unknown> = {};
   if (filters.violationCount) {
-    const raw = filters.violationCount.replace("+", "");
-    const count = Number(raw);
-    if (!Number.isNaN(count)) {
-      where.push(filters.violationCount.includes("+") ? "r.violation_count >= @violationCount" : "r.violation_count = @violationCount");
-      params.violationCount = count;
-    }
+    if (!/^[1-9]\d{0,3}\+?$/.test(filters.violationCount)) throw new SyntaxError("Invalid repeat count");
+    params.violationCount = Number(filters.violationCount.replace("+",""));
+    where.push(filters.violationCount.endsWith("+") ? "r.violation_count >= @violationCount" : "r.violation_count = @violationCount");
   }
   if (filters.type) {
-    where.push("r.violation_types_json LIKE @type");
-    params.type = `%${filters.type}%`;
+    const type = filters.type === "毒駕" ? "毒駕/藥駕" : filters.type;
+    if (!["酒駕","毒駕/藥駕","拒測","無照"].includes(type)) throw new SyntaxError("Invalid type");
+    where.push("EXISTS (SELECT 1 FROM json_each(CASE WHEN json_valid(r.violation_types_json) THEN r.violation_types_json ELSE '[]' END) WHERE value = @type)");
+    params.type = type;
   }
   if (filters.location) {
-    where.push("r.location_text LIKE @location");
-    params.location = `%${filters.location}%`;
+    if (filters.location.length > 100) throw new SyntaxError("Invalid location");
+    where.push("instr(r.location_text, @location) > 0");
+    params.location = filters.location;
   }
-  const from = dateToMs(filters.dateFrom);
-  const to = dateToMs(filters.dateTo, true);
-  if (from) {
-    where.push("r.violation_date >= @dateFrom");
-    params.dateFrom = from;
-  }
-  if (to) {
-    where.push("r.violation_date <= @dateTo");
-    params.dateTo = to;
-  }
-  return { where: where.join(" AND "), params };
+  const from = dateToMs(filters.dateFrom), to = dateToMs(filters.dateTo, true);
+  if (from !== null && to !== null && from > to) throw new SyntaxError("Invalid date range");
+  if (from !== null) { where.push("r.violation_date >= @dateFrom"); params.dateFrom = from; }
+  if (to !== null) { where.push("r.violation_date <= @dateTo"); params.dateTo = to; }
+  return {where: where.join(" AND "), params};
 }
-
+function groups(filters: RecordFilters) {
+  const {where, params} = baseRecordWhere(filters);
+  return sqlite.prepare<Record<string, unknown>, AggregateRow>(`SELECT r.violation_count, r.violation_types_json, COUNT(*) AS count
+    FROM offender_records r JOIN sources s ON s.id = r.source_id WHERE ${where}
+    GROUP BY r.violation_count, r.violation_types_json ORDER BY r.violation_count DESC, r.violation_types_json`).all(params);
+}
 export function getRecords(filters: RecordFilters) {
   const page = Math.min(positiveInt(filters.page, 1), 1000000);
   const pageSize = Math.min(positiveInt(filters.pageSize, 25), 100);
-  const { where, params } = baseRecordWhere(filters);
-  const total = sqlite.prepare(`SELECT COUNT(*) AS count FROM offender_records r JOIN sources s ON s.id = r.source_id WHERE ${where}`).get(params) as { count: number };
-  const rows = sqlite
-    .prepare<Record<string, unknown>, RecordFields & { id: number }>(
-      `
-      SELECT r.id, ${publicRecordFields}
-      FROM offender_records r
-      JOIN sources s ON s.id = r.source_id
-      WHERE ${where}
-      ORDER BY r.violation_date DESC, r.id DESC
-      LIMIT @limit OFFSET @offset
-      `
-    )
-    .all({ ...params, limit: pageSize, offset: (page - 1) * pageSize });
-  return { rows: rows.map(withPublicCitation), total: total.count, page, pageSize };
+  const rows = groups(filters);
+  return { rows: rows.slice((page-1)*pageSize, page*pageSize), total: rows.length, page, pageSize };
 }
-
 export function getExportRecords(filters: RecordFilters) {
-  const { where, params } = baseRecordWhere(filters);
-  return sqlite
-    .prepare<Record<string, unknown>, RecordFields>(
-      `
-      SELECT ${publicRecordFields}
-      FROM offender_records r
-      JOIN sources s ON s.id = r.source_id
-      WHERE ${where}
-      ORDER BY r.violation_date DESC, r.id DESC
-      LIMIT @exportLimit
-      `
-    )
-    .all({ ...params, exportLimit: MAX_EXPORT_ROWS + 1 })
-    .map(withPublicCitation);
+  return groups(filters).slice(0, MAX_EXPORT_ROWS+1);
 }
 
 export function getStats() {
-  const visibleJoin = "FROM offender_records r JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0";
+  const visibleJoin = `FROM offender_records r JOIN sources s ON s.id = r.source_id WHERE ${PUBLIC_RECORD}`;
   const totalRecords = (sqlite.prepare(`SELECT COUNT(*) AS count ${visibleJoin}`).get() as { count: number }).count;
-  const announcements = (sqlite.prepare("SELECT COUNT(*) AS count FROM sources WHERE is_hidden = 0").get() as { count: number }).count;
-  const needsReview = (sqlite.prepare(`SELECT COUNT(*) AS count ${visibleJoin} AND r.needs_review = 1`).get() as { count: number }).count;
+  const announcements = (sqlite.prepare(`SELECT COUNT(*) AS count FROM sources s WHERE ${PUBLIC_SOURCE}`).get() as { count: number }).count;
+  const needsReview = (sqlite.prepare(`SELECT COUNT(*) AS count FROM offender_records r JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND r.needs_review = 1`).get() as { count: number }).count;
   const sourceFreshness = sqlite
     .prepare(
       `
       SELECT
         MAX(published_date) AS latestPublishedDate,
         MAX(downloaded_at) AS latestDownloadedAt
-      FROM sources
-      WHERE is_hidden = 0
+      FROM sources s
+      WHERE ${PUBLIC_SOURCE}
       `
     )
     .get() as { latestPublishedDate: number | null; latestDownloadedAt: number | null };
@@ -175,7 +104,7 @@ export function getStats() {
   }
   const topLocations = sqlite
     .prepare(
-      `SELECT r.location_text AS location, COUNT(*) AS count ${visibleJoin} AND r.location_text IS NOT NULL GROUP BY r.location_text ORDER BY count DESC LIMIT 10`
+      `SELECT r.location_text AS location, COUNT(*) AS count ${visibleJoin} AND r.location_text IS NOT NULL GROUP BY r.location_text HAVING COUNT(*) >= 2 ORDER BY count DESC LIMIT 10`
     )
     .all();
   return {
@@ -245,7 +174,7 @@ export function setRecordHidden(id: number, hidden: boolean) {
 
 export function getLocations() {
   const coordinates = new Map(
-    (sqlite.prepare("SELECT normalized_query, lat, lng FROM geocoded_locations WHERE lat IS NOT NULL AND lng IS NOT NULL").all() as {
+    (sqlite.prepare("SELECT normalized_query, lat, lng FROM geocoded_locations WHERE lat BETWEEN -90 AND 90 AND lng BETWEEN -180 AND 180").all() as {
       normalized_query: string;
       lat: number;
       lng: number;
@@ -262,8 +191,9 @@ export function getLocations() {
         GROUP_CONCAT(COALESCE(r.violation_types_json, '[]'), char(10)) AS violationTypesJson
       FROM offender_records r
       JOIN sources s ON s.id = r.source_id
-      WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND r.location_text IS NOT NULL AND r.location_text != ''
+      WHERE ${PUBLIC_RECORD} AND r.location_text IS NOT NULL AND TRIM(r.location_text) != ''
       GROUP BY r.location_text
+      HAVING COUNT(*) >= 2
       ORDER BY count DESC, r.location_text ASC
       `
     )
@@ -275,8 +205,7 @@ export function getLocations() {
     violationTypesJson: string | null;
   }[];
   return rows.map((row) => {
-    const location = row.location_text.replace(/\s+/g, " ").trim();
-    const query = location.startsWith("臺北市") || location.startsWith("台北市") ? location : `臺北市 ${location}`;
+    const query = normalizeLocation(row.location_text);
     const coordinate = coordinates.get(query);
     const types = new Map<string, number>();
     for (const value of (row.violationTypesJson ?? "").split("\n")) {
@@ -289,8 +218,8 @@ export function getLocations() {
       count: row.count,
       lat: coordinate?.lat ?? null,
       lng: coordinate?.lng ?? null,
-      dateMin: row.dateMin,
-      dateMax: row.dateMax,
+      dateMin: null,
+      dateMax: null,
       types: Array.from(types.entries()).map(([type, count]) => ({ type, count })),
     };
   });
