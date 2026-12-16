@@ -1,4 +1,4 @@
-import { index, integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, real, sqliteTable, text, primaryKey } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
 export const sources = sqliteTable(
@@ -81,3 +81,8 @@ export const geocodedLocations = sqliteTable(
     latLngIdx: index("geocoded_locations_lat_lng_idx").on(t.lat, t.lng)
   })
 );
+
+export const publicationTombstones = sqliteTable("publication_tombstones", {
+  kind: text("kind", { enum: ["url", "digest"] }).notNull(),
+  value: text("value").notNull()
+}, (t) => [primaryKey({columns:[t.kind,t.value]})]);

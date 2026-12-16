@@ -138,6 +138,32 @@ class AnnouncementReviewTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "reviewed"):
                 import_pdf.import_pdf(ALIAS, None)
 
+    def test_withdrawal_tombstone_survives_stale_seed_and_manifest(self):
+        self.write_seed(OLD)
+        seed_initial_data.seed_initial_data()
+        self.reviews.write_text(json.dumps([{"action": "withdraw", "pdfUrl": OFFICIAL, "sha256": OLD}]))
+        seed_initial_data.seed_initial_data(if_empty=True)
+        self.reviews.write_text("[]")
+        self.assertEqual(seed_initial_data.seed_initial_data(if_empty=True), 0)
+        self.assertEqual(self.read_records(), [])
+        with patch.object(import_pdf, "download_pdf", return_value=(self.root / "test.pdf", OLD)), patch.object(import_pdf, "records_from_pdf", return_value=[ParsedRecord("1", "Synthetic", 11, None, None, None, None, [], None, False, False, 1.0, False)]):
+            with self.assertRaisesRegex(ValueError, "Retired"):
+                import_pdf.import_pdf(ALIAS, None)
+
+    def test_startup_adds_missing_seed_to_populated_database(self):
+        self.write_seed(OLD)
+        seed_initial_data.seed_initial_data()
+        with self.connect() as conn:
+            conn.execute("UPDATE offender_records SET is_hidden=1")
+        payload = json.loads(self.seed.read_text())
+        new_source = dict(payload["sources"][0], pdfUrl=ALIAS, contentHash=NEW)
+        payload["sources"].append(new_source)
+        self.seed.write_text(json.dumps(payload))
+        self.assertEqual(seed_initial_data.seed_initial_data(if_empty=True), 1)
+        self.assertEqual(seed_initial_data.seed_initial_data(if_empty=True), 0)
+        self.assertEqual(len(self.read_records()), 2)
+        self.assertEqual(self.read_records()[0][-1], 1)
+
     def test_review_only_exports_verified_replacement_without_crawl(self):
         self.write_seed(OLD)
         self.reviews.write_text(json.dumps(

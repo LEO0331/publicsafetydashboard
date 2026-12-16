@@ -15,3 +15,9 @@ BEGIN SELECT RAISE(ABORT, 'invalid coordinate invariant'); END;
 CREATE TRIGGER validate_coordinates_update BEFORE UPDATE ON geocoded_locations
 WHEN (NEW.lat IS NULL) <> (NEW.lng IS NULL) OR NEW.lat NOT BETWEEN -90 AND 90 OR NEW.lng NOT BETWEEN -180 AND 180
 BEGIN SELECT RAISE(ABORT, 'invalid coordinate invariant'); END;
+--> statement-breakpoint
+CREATE TABLE publication_tombstones (
+  kind TEXT NOT NULL CHECK(kind IN ('url','digest')),
+  value TEXT NOT NULL,
+  PRIMARY KEY(kind,value)
+);

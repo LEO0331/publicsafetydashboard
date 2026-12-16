@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from announcement_reviews import apply_withdrawals, checked_digest, is_public_announcement_pdf, load_reviews, withdrawn_or_superseded
+from announcement_reviews import apply_withdrawals, checked_digest, is_public_announcement_pdf, is_retired, load_reviews, withdrawn_or_superseded
 from common import connect_db, now_ms
 from record_visibility import replacement_visibility
 
@@ -37,6 +37,8 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 for_refresh and review and review.previous_sha256 == digest
             ):
                 continue
+            if is_retired(conn, url, digest) and not (for_refresh and review and review.previous_sha256 == digest):
+                continue
             stale_sources = []
             if review and not for_refresh:
                 for stale_digest in review.blocked_digests:
@@ -60,7 +62,7 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 if already_seeded and existing["content_hash"] == digest and not stale_sources:
                     conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, existing["id"]))
                     continue
-                if already_seeded and not review and existing["content_hash"] is not None:
+                if if_empty and not review and existing["content_hash"] is not None and existing["content_hash"] != digest:
                     # Never replace a different revision from a stale image without review.
                     continue
                 source_id = int(existing["id"])

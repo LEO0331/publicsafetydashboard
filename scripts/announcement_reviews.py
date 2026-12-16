@@ -94,8 +94,14 @@ def withdrawn_or_superseded(
     return digest is not None and any(digest in item.blocked_digests for item in reviews.values())
 
 
+def is_retired(conn: sqlite3.Connection, url: str, digest: str) -> bool:
+    return conn.execute("SELECT 1 FROM publication_tombstones WHERE (kind='url' AND value=?) OR (kind='digest' AND value=?)", (url, digest)).fetchone() is not None
+
+
 def apply_withdrawals(conn: sqlite3.Connection, reviews: dict[str, AnnouncementReview]) -> None:
     for url, review in reviews.items():
+        conn.executemany("INSERT OR IGNORE INTO publication_tombstones(kind,value) VALUES ('digest',?)", [(digest,) for digest in review.blocked_digests])
         if review.action == "withdraw":
+            conn.execute("INSERT OR IGNORE INTO publication_tombstones(kind,value) VALUES ('url',?)", (url,))
             conn.execute("DELETE FROM sources WHERE pdf_url = ?", (url,))
             conn.executemany("DELETE FROM sources WHERE content_hash = ?", [(digest,) for digest in review.blocked_digests])

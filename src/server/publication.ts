@@ -41,5 +41,5 @@ export function validTypes(raw: unknown): boolean {
       && types.every(type => violationTypes.includes(type));
   } catch { return false; }
 }
-export const PUBLIC_SOURCE = "s.publication_approved = 1 AND s.is_hidden = 0 AND s.parse_status = 'parsed' AND valid_public_pdf(s.pdf_url) = 1 AND valid_digest(s.content_hash) = 1";
+export const PUBLIC_SOURCE = "s.publication_approved = 1 AND s.is_hidden = 0 AND s.parse_status = 'parsed' AND valid_public_pdf(s.pdf_url) = 1 AND valid_digest(s.content_hash) = 1 AND NOT EXISTS (SELECT 1 FROM publication_tombstones t WHERE (t.kind = 'url' AND t.value = s.pdf_url) OR (t.kind = 'digest' AND t.value = s.content_hash))";
 export const PUBLIC_RECORD = PUBLIC_SOURCE + " AND r.is_hidden = 0 AND r.needs_review = 0 AND r.parser_confidence = 1 AND valid_violation_types(r.violation_types_json) = 1";

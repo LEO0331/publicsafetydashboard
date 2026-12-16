@@ -6,7 +6,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from announcement_reviews import is_public_announcement_pdf, load_reviews, withdrawn_or_superseded
+from announcement_reviews import is_public_announcement_pdf, is_retired, load_reviews, withdrawn_or_superseded
 from common import ROOT
 
 OUTPUT_PATH = ROOT / "data" / "seed" / "initial_announcements.json"
@@ -37,7 +37,7 @@ def export_initial_seed(db_path: Path, output_path: Path = OUTPUT_PATH) -> tuple
         record_count = 0
         for source in sources:
             url, digest = source["pdf_url"], source["content_hash"]
-            if not is_public_announcement_pdf(url) or withdrawn_or_superseded(reviews, url, digest):
+            if not is_public_announcement_pdf(url) or withdrawn_or_superseded(reviews, url, digest) or is_retired(connection, url, digest):
                 continue
             records = connection.execute(
                 """
