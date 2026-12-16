@@ -27,7 +27,7 @@ test("dashboard handles rejected requests without stale record display", async (
     route.fulfill({ status: 503, body: "unavailable" }),
   );
   await page.goto("/");
-  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByText("資料讀取失敗，請重新整理。")).toBeVisible();
   await expect(page.getByTestId("record-row")).toHaveCount(0);
 });
 
