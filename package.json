@@ -23,7 +23,8 @@
     "check:unused": "knip --config knip.json",
     "test:mutation": "stryker run",
     "security:check": "npm audit --audit-level=moderate",
-    "test:fast": "npm run typecheck && npm run lint && npm run check:architecture"
+    "test:fast": "npm run typecheck && npm run lint && npm run check:architecture",
+    "test:properties": "tsx --test tests/verification/*.test.mjs"
   },
   "dependencies": {
     "better-sqlite3": "12.10.0",
