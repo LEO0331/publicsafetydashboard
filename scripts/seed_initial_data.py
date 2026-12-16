@@ -5,7 +5,14 @@ import json
 import os
 from pathlib import Path
 
-from announcement_reviews import apply_withdrawals, checked_digest, is_public_announcement_pdf, is_retired, load_reviews, withdrawn_or_superseded
+from announcement_reviews import (
+    apply_withdrawals,
+    checked_digest,
+    is_public_announcement_pdf,
+    is_retired,
+    load_reviews,
+    withdrawn_or_superseded,
+)
 from common import connect_db, now_ms
 from record_visibility import replacement_visibility
 
@@ -63,7 +70,12 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 if already_seeded and existing["content_hash"] == digest and not stale_sources:
                     conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, existing["id"]))
                     continue
-                if if_empty and not review and existing["content_hash"] is not None and existing["content_hash"] != digest:
+                if (
+                    if_empty
+                    and not review
+                    and existing["content_hash"] is not None
+                    and existing["content_hash"] != digest
+                ):
                     # Never replace a different revision from a stale image without review.
                     continue
                 source_id = int(existing["id"])
@@ -150,7 +162,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Seed bundled Taipei DOT announcement records.")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--if-empty", action="store_true", help="Seed an empty database and apply reviewed changes.")
-    modes.add_argument("--for-refresh", action="store_true", help="Load a temporary refresh database from the prior seed.")
+    modes.add_argument(
+        "--for-refresh", action="store_true", help="Load a temporary refresh database from the prior seed."
+    )
     args = parser.parse_args()
     count = seed_initial_data(if_empty=args.if_empty, for_refresh=args.for_refresh)
     print(f"Seeded {count} bundled records")

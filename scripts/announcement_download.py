@@ -22,11 +22,7 @@ def validate_announcement_url(url: str, allowed_hosts: frozenset[str] = PDF_HOST
         raise ValueError("Invalid announcement URL")
     parsed = urllib.parse.urlsplit(url)
     host = parsed.hostname
-    if (
-        parsed.scheme != "https"
-        or host not in allowed_hosts
-        or parsed.netloc.lower() not in {host, f"{host}:443"}
-    ):
+    if parsed.scheme != "https" or host not in allowed_hosts or parsed.netloc.lower() not in {host, f"{host}:443"}:
         raise ValueError("Only HTTPS URLs on approved Taipei announcement hosts are allowed")
 
 

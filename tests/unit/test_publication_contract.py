@@ -29,7 +29,12 @@ class PublicationContracts(unittest.TestCase):
 
     def test_mixed_page_parser_preserves_text_fallback(self):
         table = MagicMock()
-        table.extract_tables.return_value = [[["序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"], ["1", "Synthetic", "115.05.23", "酒駕", "Synthetic Road", "酒駕第2次"]]]
+        table.extract_tables.return_value = [
+            [
+                ["序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"],
+                ["1", "Synthetic", "115.05.23", "酒駕", "Synthetic Road", "酒駕第2次"],
+            ]
+        ]
         text = MagicMock()
         text.extract_tables.return_value = []
         text.extract_text.return_value = "2 Synthetic 115.05.24 Synthetic路 酒駕第2次"

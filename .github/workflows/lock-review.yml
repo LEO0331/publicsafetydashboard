@@ -36,3 +36,26 @@ jobs:
       - run: npm run test:properties
       - run: python -m ruff check scripts tests/unit
       - run: python -m mypy
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:e2e -- --grep "synthetic aggregate table visual" --update-snapshots
+      - name: Emit synthetic screenshot candidate
+        run: |
+          find e2e -name 'aggregate-table*.png' -print | while read -r file; do
+            node --input-type=module -e 'import fs from "node:fs";const f=process.argv[1];const b=fs.readFileSync(f).toString("base64");for(let i=0;i<b.length;i+=8000)console.log("REVIEW_IMAGE "+f+" "+b.slice(i,i+8000));' "$file"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: synthetic-visual-baseline
+          path: e2e/**/*png

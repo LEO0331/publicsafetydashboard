@@ -75,13 +75,11 @@ test("protected aggregate security report observes real API handlers without ret
   expect((await download).suggestedFilename()).toBe(
     "public-safety-security.csv",
   );
-  await page
-    .getByTestId("security-restore-file")
-    .setInputFiles({
-      name: "invalid.jsonl",
-      mimeType: "text/plain",
-      buffer: Buffer.from("not json"),
-    });
+  await page.getByTestId("security-restore-file").setInputFiles({
+    name: "invalid.jsonl",
+    mimeType: "text/plain",
+    buffer: Buffer.from("not json"),
+  });
   await page.getByTestId("security-restore").click();
   await expect(page.getByTestId("security-recovery-message")).toContainText(
     "failed",

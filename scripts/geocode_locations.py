@@ -9,7 +9,7 @@ import urllib.request
 from collections.abc import Iterable
 
 from common import USER_AGENT, connect_db, log_import, normalize_space, now_ms
-from publication_contract import valid_coordinates
+from publication_contract import valid_coordinates, normalize_location
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 DEFAULT_PROVIDER_URL = os.environ.get("GEOCODE_PROVIDER_URL", NOMINATIM_URL)
@@ -18,13 +18,12 @@ DEFAULT_BATCH_LIMIT = int(os.environ.get("MONTHLY_GEOCODE_LIMIT", "25"))
 
 
 def normalized_query(location_text: str) -> str:
-    location = normalize_space(location_text)
-    if location.startswith(("臺北市", "台北市")):
-        return location
-    return f"臺北市 {location}"
+    return normalize_location(location_text)
 
 
-def geocode(query: str, provider_url: str = DEFAULT_PROVIDER_URL) -> tuple[float | None, float | None, float | None, str | None]:
+def geocode(
+    query: str, provider_url: str = DEFAULT_PROVIDER_URL
+) -> tuple[float | None, float | None, float | None, str | None]:
     params = urllib.parse.urlencode({"q": query, "format": "jsonv2", "limit": 1})
     separator = "&" if "?" in provider_url else "?"
     req = urllib.request.Request(
@@ -47,15 +46,19 @@ def geocode(query: str, provider_url: str = DEFAULT_PROVIDER_URL) -> tuple[float
     return lat, lng, float(item.get("importance") or 0), None
 
 
-def _location_work(candidate_locations: Iterable[str] | None = None,
-                   retry_not_found: bool = False) -> tuple[list[tuple[str, str]], int, int]:
+def _location_work(
+    candidate_locations: Iterable[str] | None = None, retry_not_found: bool = False
+) -> tuple[list[tuple[str, str]], int, int]:
     """Return one candidate per query and counts for published location strings."""
     with connect_db() as conn:
-        published = {row[0] for row in conn.execute(
-            "SELECT DISTINCT r.location_text FROM offender_records r JOIN sources s ON s.id = r.source_id "
-            "WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1 "
-            "AND r.location_text IS NOT NULL AND TRIM(r.location_text) != ''"
-        )}
+        published = {
+            row[0]
+            for row in conn.execute(
+                "SELECT DISTINCT r.location_text FROM offender_records r JOIN sources s ON s.id = r.source_id "
+                "WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1 "
+                "AND r.location_text IS NOT NULL AND TRIM(r.location_text) != ''"
+            )
+        }
         cache = {
             row[0]: (row[1], row[2], row[3])
             for row in conn.execute("SELECT normalized_query, lat, lng, error FROM geocoded_locations")
@@ -78,8 +81,9 @@ def _location_work(candidate_locations: Iterable[str] | None = None,
     return [(location, query) for query, location in candidates.items()], len(unseen_queries), cached
 
 
-def pending_locations(limit: int | None = None, retry_not_found: bool = False,
-                      candidate_locations: Iterable[str] | None = None) -> list[str]:
+def pending_locations(
+    limit: int | None = None, retry_not_found: bool = False, candidate_locations: Iterable[str] | None = None
+) -> list[str]:
     candidates, _, _ = _location_work(candidate_locations, retry_not_found)
     return [location for location, _ in (candidates[:limit] if limit is not None else candidates)]
 
@@ -88,8 +92,9 @@ def is_rate_limited(error: str | None) -> bool:
     return bool(error and ("429" in error or "too many requests" in error.lower()))
 
 
-def _cache_result(location: str, query: str, lat: float | None, lng: float | None,
-                  confidence: float | None, error: str | None) -> None:
+def _cache_result(
+    location: str, query: str, lat: float | None, lng: float | None, confidence: float | None, error: str | None
+) -> None:
     with connect_db() as conn:
         result = conn.execute(
             """UPDATE geocoded_locations SET lat = ?, lng = ?, confidence = ?,
@@ -97,9 +102,10 @@ def _cache_result(location: str, query: str, lat: float | None, lng: float | Non
                WHERE normalized_query = ? AND (lat IS NULL OR lng IS NULL)""",
             (lat, lng, confidence, now_ms(), error, query),
         )
-        if result.rowcount == 0 and not conn.execute(
-            "SELECT 1 FROM geocoded_locations WHERE normalized_query = ?", (query,)
-        ).fetchone():
+        if (
+            result.rowcount == 0
+            and not conn.execute("SELECT 1 FROM geocoded_locations WHERE normalized_query = ?", (query,)).fetchone()
+        ):
             conn.execute(
                 """INSERT INTO geocoded_locations
                    (location_text, normalized_query, lat, lng, geocode_provider, confidence, geocoded_at, error)
@@ -108,11 +114,13 @@ def _cache_result(location: str, query: str, lat: float | None, lng: float | Non
             )
 
 
-def geocode_pending_summary(limit: int | None = DEFAULT_BATCH_LIMIT,
-                            delay_seconds: float = DEFAULT_DELAY_SECONDS,
-                            retry_not_found: bool = False,
-                            provider_url: str = DEFAULT_PROVIDER_URL,
-                            candidate_locations: Iterable[str] | None = None) -> dict[str, int | bool]:
+def geocode_pending_summary(
+    limit: int | None = DEFAULT_BATCH_LIMIT,
+    delay_seconds: float = DEFAULT_DELAY_SECONDS,
+    retry_not_found: bool = False,
+    provider_url: str = DEFAULT_PROVIDER_URL,
+    candidate_locations: Iterable[str] | None = None,
+) -> dict[str, int | bool]:
     if limit is not None and limit < 0:
         raise ValueError("limit must be nonnegative")
     if delay_seconds < 0:
@@ -120,9 +128,14 @@ def geocode_pending_summary(limit: int | None = DEFAULT_BATCH_LIMIT,
     candidates, unseen, cached = _location_work(candidate_locations, retry_not_found)
     batch = candidates[:limit] if limit is not None else candidates
     summary: dict[str, int | bool] = {
-        "new_unique_locations": unseen, "already_cached": cached,
-        "attempted": 0, "success": 0, "not_found": 0,
-        "deferred": 0, "remaining": len(candidates), "rate_limited": False,
+        "new_unique_locations": unseen,
+        "already_cached": cached,
+        "attempted": 0,
+        "success": 0,
+        "not_found": 0,
+        "deferred": 0,
+        "remaining": len(candidates),
+        "rate_limited": False,
     }
     for index, (location, query) in enumerate(batch):
         if index:
@@ -144,7 +157,16 @@ def geocode_pending_summary(limit: int | None = DEFAULT_BATCH_LIMIT,
         else:
             summary["deferred"] += 1
             _cache_result(location, query, None, None, None, error or "transient_error")
-        log_import("geocode_result status=" + ("resolved" if lat is not None and lng is not None else "not_found" if error == "not_found" else "deferred"))
+        log_import(
+            "geocode_result status="
+            + (
+                "resolved"
+                if lat is not None and lng is not None
+                else "not_found"
+                if error == "not_found"
+                else "deferred"
+            )
+        )
         summary["remaining"] -= 1
         if is_rate_limited(error):
             summary["rate_limited"] = True

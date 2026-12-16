@@ -2,10 +2,12 @@ from pathlib import Path
 import sys
 import unittest
 from hypothesis import given, settings, strategies as st
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from publication_contract import valid_coordinates, valid_types, normalize_location
 import math
+
 
 class PublicationProperties(unittest.TestCase):
     @settings(max_examples=200, derandomize=True)

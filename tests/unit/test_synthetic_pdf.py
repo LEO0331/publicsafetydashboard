@@ -2,9 +2,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from pdf_parser import records_from_pdf
+
 
 class SyntheticPDFGolden(unittest.TestCase):
     def test_actual_pdf_unrecognized_row_is_quarantined(self):

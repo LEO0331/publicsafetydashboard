@@ -57,13 +57,14 @@ class MonthlyRefreshTests(unittest.TestCase):
                     )
                 return 1
 
-            with patch.object(refresh_monthly, "connect_db", side_effect=connect_test_db), patch.object(
-                refresh_monthly, "crawl", side_effect=fake_crawl
-            ), patch.object(refresh_monthly, "import_pdf", side_effect=fake_import), patch.object(
-                refresh_monthly, "export_initial_seed", return_value=(1, 1)
-            ) as seed_export, patch.object(
-                refresh_monthly, "geocode_pending_summary", side_effect=TimeoutError("provider timeout")
-            ), patch.object(refresh_monthly, "export_geocode_cache"):
+            with (
+                patch.object(refresh_monthly, "connect_db", side_effect=connect_test_db),
+                patch.object(refresh_monthly, "crawl", side_effect=fake_crawl),
+                patch.object(refresh_monthly, "import_pdf", side_effect=fake_import),
+                patch.object(refresh_monthly, "export_initial_seed", return_value=(1, 1)) as seed_export,
+                patch.object(refresh_monthly, "geocode_pending_summary", side_effect=TimeoutError("provider timeout")),
+                patch.object(refresh_monthly, "export_geocode_cache"),
+            ):
                 result = refresh_monthly.refresh_monthly(geocode_delay=0)
 
             seed_export.assert_called_once()

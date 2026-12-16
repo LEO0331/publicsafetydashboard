@@ -31,7 +31,8 @@ for (const file of files) {
       const spec = node.moduleSpecifier.text;
       const dest = path.normalize(path.join(path.dirname(file), spec));
       if (
-        client && !node.importClause?.isTypeOnly &&
+        client &&
+        !node.importClause?.isTypeOnly &&
         (/(^|\/)(server|db)(\/|$)/.test(dest) ||
           spec.startsWith("node:") ||
           spec === "better-sqlite3")

@@ -82,17 +82,24 @@ class IncrementalGeocodeTests(unittest.TestCase):
 
     def cache(self, location, lat, lng, error=None):
         with self.connect() as conn:
-            conn.execute("""INSERT INTO geocoded_locations
+            conn.execute(
+                """INSERT INTO geocoded_locations
                 (location_text, normalized_query, lat, lng, geocode_provider, geocoded_at, error)
                 VALUES (?, ?, ?, ?, 'nominatim', 1, ?)""",
-                (location, geocode_locations.normalized_query(location), lat, lng, error))
+                (location, geocode_locations.normalized_query(location), lat, lng, error),
+            )
 
     def test_cached_and_duplicate_locations_make_one_request_and_second_run_none(self):
         self.records("忠孝東路一段", "忠孝東路一段", "南京東路三段")
         self.cache("南京東路三段", 25.0, 121.5)
-        with patch.object(geocode_locations.urllib.request, "urlopen", return_value=FakeResponse(
-            [{"lat": "25.1", "lon": "121.6", "importance": 0.7}]
-        )) as http, patch.object(geocode_locations.time, "sleep") as sleep:
+        with (
+            patch.object(
+                geocode_locations.urllib.request,
+                "urlopen",
+                return_value=FakeResponse([{"lat": "25.1", "lon": "121.6", "importance": 0.7}]),
+            ) as http,
+            patch.object(geocode_locations.time, "sleep") as sleep,
+        ):
             summary = geocode_locations.geocode_pending_summary(delay_seconds=0)
             self.assertEqual((summary["success"], summary["already_cached"], summary["remaining"]), (1, 1, 0))
             self.assertEqual(http.call_count, 1)
@@ -104,13 +111,19 @@ class IncrementalGeocodeTests(unittest.TestCase):
 
     def test_batch_is_bounded_and_requests_are_sequential_with_configured_provider(self):
         self.records("甲路", "乙路", "丙路")
-        with patch.object(geocode_locations.urllib.request, "urlopen", return_value=FakeResponse([])) as http, \
-             patch.object(geocode_locations.time, "sleep") as sleep:
-            summary = geocode_locations.geocode_pending_summary(limit=2, delay_seconds=16, provider_url="https://example.test/search")
+        with (
+            patch.object(geocode_locations.urllib.request, "urlopen", return_value=FakeResponse([])) as http,
+            patch.object(geocode_locations.time, "sleep") as sleep,
+        ):
+            summary = geocode_locations.geocode_pending_summary(
+                limit=2, delay_seconds=16, provider_url="https://example.test/search"
+            )
         self.assertEqual((summary["attempted"], summary["not_found"], summary["remaining"]), (2, 2, 1))
         self.assertEqual(http.call_count, 2)
         sleep.assert_called_once_with(16)
-        self.assertTrue(all(call.args[0].full_url.startswith("https://example.test/search?") for call in http.call_args_list))
+        self.assertTrue(
+            all(call.args[0].full_url.startswith("https://example.test/search?") for call in http.call_args_list)
+        )
 
     def test_not_found_is_permanent_and_export_is_deterministic(self):
         self.records("不存在路段")
@@ -134,13 +147,17 @@ class IncrementalGeocodeTests(unittest.TestCase):
     def test_transient_failure_stays_pending_and_429_preserves_earlier_success(self):
         self.records("甲路", "乙路", "丙路")
         responses = [FakeResponse([{"lat": "25", "lon": "121"}]), RuntimeError("HTTP Error 429"), FakeResponse([])]
+
         def respond(*_args, **_kwargs):
             result = responses.pop(0)
             if isinstance(result, Exception):
                 raise result
             return result
-        with patch.object(geocode_locations.urllib.request, "urlopen", side_effect=respond) as http, \
-             patch.object(geocode_locations.time, "sleep"):
+
+        with (
+            patch.object(geocode_locations.urllib.request, "urlopen", side_effect=respond) as http,
+            patch.object(geocode_locations.time, "sleep"),
+        ):
             summary = geocode_locations.geocode_pending_summary(delay_seconds=0)
         self.assertEqual((summary["success"], summary["deferred"], summary["remaining"]), (1, 1, 2))
         self.assertTrue(summary["rate_limited"])

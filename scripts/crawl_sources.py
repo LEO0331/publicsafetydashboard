@@ -13,7 +13,9 @@ from announcement_reviews import load_reviews, withdrawn_or_superseded
 from common import connect_db, log_import, normalize_space, parse_taiwan_date
 
 BASE_URL = "https://dot.gov.taipei/News.aspx?n=8E3A7133A22A0C79&sms=97D77E8D19D60170"
-ROC_DATE = re.compile(r"(?<!\d)(?P<year>\d{2,3})\s*(?:[./-]|年)\s*(?P<month>\d{1,2})\s*(?:[./-]|月)\s*(?P<day>\d{1,2})\s*日?(?!\d)")
+ROC_DATE = re.compile(
+    r"(?<!\d)(?P<year>\d{2,3})\s*(?:[./-]|年)\s*(?P<month>\d{1,2})\s*(?:[./-]|月)\s*(?P<day>\d{1,2})\s*日?(?!\d)"
+)
 
 
 @dataclass(frozen=True)
@@ -58,7 +60,7 @@ def is_regular_repeat_offender_announcement(title: str) -> bool:
     if not date or int(date.group("year")) == 0 or parse_taiwan_date(date.group()) is None:
         return False
 
-    wording = re.sub(r"[^\w\u4e00-\u9fff]", "", normalized[date.end():])
+    wording = re.sub(r"[^\w\u4e00-\u9fff]", "", normalized[date.end() :])
     if "三次以上且設籍本市者" in wording:
         return False
     if not all(part in wording for part in ("臺北市", "累犯", "公布名單")):
@@ -139,7 +141,8 @@ def crawl(page_size: int = 20, delay_seconds: float = 1.0, max_pages: int | None
         if not new_links:
             break
         eligible_links = [
-            link for link in new_links
+            link
+            for link in new_links
             if is_regular_repeat_offender_announcement(link.title)
             and not withdrawn_or_superseded(reviews, link.pdf_url, None)
         ]

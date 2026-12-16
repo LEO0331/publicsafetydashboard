@@ -37,7 +37,11 @@ def export_initial_seed(db_path: Path, output_path: Path = OUTPUT_PATH) -> tuple
         record_count = 0
         for source in sources:
             url, digest = source["pdf_url"], source["content_hash"]
-            if not is_public_announcement_pdf(url) or withdrawn_or_superseded(reviews, url, digest) or is_retired(connection, url, digest):
+            if (
+                not is_public_announcement_pdf(url)
+                or withdrawn_or_superseded(reviews, url, digest)
+                or is_retired(connection, url, digest)
+            ):
                 continue
             records = connection.execute(
                 """

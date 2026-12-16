@@ -91,7 +91,8 @@ def refresh_monthly(
         crawl(page_size=105, max_pages=max_pages)
         with connect_db() as conn:
             new_sources = [
-                row for row in conn.execute(
+                row
+                for row in conn.execute(
                     "SELECT title, pdf_url FROM sources WHERE parse_status = 'discovered' ORDER BY published_date, id"
                 )
                 if row["pdf_url"] not in existing_urls
@@ -114,10 +115,7 @@ def refresh_monthly(
     source_count, exported_records = export_initial_seed(Path(os.environ.get("SQLITE_PATH", "drizzle/dev.db")))
     new_locations = published_locations() - before_locations
     with connect_db() as conn:
-        cached_queries = {
-            row[0]
-            for row in conn.execute("SELECT normalized_query FROM geocoded_locations")
-        }
+        cached_queries = {row[0] for row in conn.execute("SELECT normalized_query FROM geocoded_locations")}
     already_cached = sum(normalized_query(location) in cached_queries for location in new_locations)
 
     geocode = {"attempted": 0, "success": 0, "not_found": 0, "deferred": 0, "remaining": 0}
@@ -146,29 +144,32 @@ def refresh_monthly(
 
 def summary_markdown(result: dict) -> str:
     geo = result["geocode"]
-    return "\n".join(
-        [
-            "## Taipei DOT monthly refresh",
-            "",
-            f"Latest eligible announcement: {result['latest_announcement'] or 'none'}",
-            f"New announcements: {result['new_announcements']}",
-            f"Reviewed replacements: {result['reviewed_replacements']}",
-            f"New parsed records: {result['new_parsed_records']}",
-            "",
-            f"New unique locations: {result['new_unique_locations']}",
-            f"Already cached: {result['already_cached']}",
-            f"Geocoded successfully: {geo.get('success', 0)}",
-            f"Not found: {geo.get('not_found', 0)}",
-            f"Deferred/transient: {geo.get('deferred', 0)}",
-            f"Remaining pending: {geo.get('remaining', 0)}",
-            f"Geocoder error: {result['geocode_error'] or 'none'}",
-            "",
-            f"Total dashboard records: {result['total_records']}",
-            f"Unique published locations: {result['unique_locations']}",
-            f"Mapped locations: {result['mapped_locations']}",
-            f"Unmapped locations: {result['unmapped_locations']}",
-        ]
-    ) + "\n"
+    return (
+        "\n".join(
+            [
+                "## Taipei DOT monthly refresh",
+                "",
+                f"Latest eligible announcement: {result['latest_announcement'] or 'none'}",
+                f"New announcements: {result['new_announcements']}",
+                f"Reviewed replacements: {result['reviewed_replacements']}",
+                f"New parsed records: {result['new_parsed_records']}",
+                "",
+                f"New unique locations: {result['new_unique_locations']}",
+                f"Already cached: {result['already_cached']}",
+                f"Geocoded successfully: {geo.get('success', 0)}",
+                f"Not found: {geo.get('not_found', 0)}",
+                f"Deferred/transient: {geo.get('deferred', 0)}",
+                f"Remaining pending: {geo.get('remaining', 0)}",
+                f"Geocoder error: {result['geocode_error'] or 'none'}",
+                "",
+                f"Total dashboard records: {result['total_records']}",
+                f"Unique published locations: {result['unique_locations']}",
+                f"Mapped locations: {result['mapped_locations']}",
+                f"Unmapped locations: {result['unmapped_locations']}",
+            ]
+        )
+        + "\n"
+    )
 
 
 def main() -> None:

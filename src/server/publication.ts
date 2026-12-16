@@ -54,7 +54,7 @@ export function validCoordinates(lat: unknown, lng: unknown): boolean {
 }
 export function normalizeLocation(location: string): string {
   const value = location.replace(/\s+/g, " ").trim();
-  return /^(臺北市|台北市)/.test(value) ? value : `臺北市 ${value}`;
+  return /^(臺北市|台北市)/.test(value) ? value : `臺北市 ${value}`.trimEnd();
 }
 export function validTypes(raw: unknown): boolean {
   if (typeof raw !== "string") return false;

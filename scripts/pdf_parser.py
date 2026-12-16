@@ -93,7 +93,9 @@ def rows_from_text(text: str) -> list[dict[str, str]]:
     for pos, start in enumerate(starts):
         end = starts[pos + 1] if pos + 1 < len(starts) else len(lines)
         chunk = " ".join(lines[start:end])
-        match = re.match(r"^(?P<seq>\d+)\s+(?P<name>\S+)\s+(?P<date>\d{2,4}[./-]\d{1,2}[./-]\d{1,2})\s+(?P<rest>.+)$", chunk)
+        match = re.match(
+            r"^(?P<seq>\d+)\s+(?P<name>\S+)\s+(?P<date>\d{2,4}[./-]\d{1,2}[./-]\d{1,2})\s+(?P<rest>.+)$", chunk
+        )
         if not match:
             rows.append({"序號": chunk.split(" ", 1)[0], "違規事實": chunk})
             continue
@@ -125,7 +127,9 @@ def rows_from_table(table: list[list[str | None]]) -> list[dict[str, str]]:
         (
             index
             for index, raw in enumerate(table)
-            if {"序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"}.issubset({normalize_space(cell) for cell in raw})
+            if {"序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"}.issubset(
+                {normalize_space(cell) for cell in raw}
+            )
         ),
         None,
     )

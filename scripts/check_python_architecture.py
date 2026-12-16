@@ -1,4 +1,5 @@
 """Syntax-aware checks for policy modules and retired dependencies."""
+
 import ast
 from pathlib import Path
 
