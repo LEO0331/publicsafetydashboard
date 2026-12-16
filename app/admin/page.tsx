@@ -1,11 +1,14 @@
 "use client";
 import Link from "next/link";
-import {ArrowLeft, KeyRound} from "lucide-react";
-import {FormEvent, useState} from "react";
+import { ArrowLeft, KeyRound, ListRestart } from "lucide-react";
+import { FormEvent, useState } from "react";
 import LanguageToggle from "../../src/components/LanguageToggle";
 import AdminWorkspace from "../../src/components/AdminWorkspace";
-import {adminCopy, usePersistedLanguage} from "../../src/components/uiLanguage";
-import {useAdminSession} from "../../src/components/adminSession";
+import {
+  adminCopy,
+  usePersistedLanguage,
+} from "../../src/components/uiLanguage";
+import { useAdminSession } from "../../src/components/adminSession";
 
 export default function AdminPage() {
   const { language, chooseLanguage } = usePersistedLanguage();

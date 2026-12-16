@@ -1,9 +1,16 @@
 "use client";
-import {FileUp, Globe2, ListRestart, MapPinned, RefreshCw, Upload} from "lucide-react";
-import {FormEvent, useEffect, useState} from "react";
+import {
+  FileUp,
+  Globe2,
+  ListRestart,
+  MapPinned,
+  RefreshCw,
+  Upload,
+} from "lucide-react";
+import { FormEvent, useEffect, useState } from "react";
 import SecurityOperations from "./SecurityOperations";
-import {adminCopy, type Language} from "./uiLanguage";
-import type {AdminRequest} from "./adminSession";
+import { adminCopy, type Language } from "./uiLanguage";
+import type { AdminRequest } from "./adminSession";
 
 type ReviewItem = {
   id: number;
@@ -401,4 +408,3 @@ export default function AdminWorkspace({
     </>
   );
 }
-

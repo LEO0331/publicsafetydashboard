@@ -26,7 +26,6 @@ import {
   usePersistedLanguage,
 } from "./uiLanguage";
 
-
 const LocationMap = dynamic(() => import("./LocationMap"), {
   ssr: false,
   loading: () => (
@@ -35,7 +34,6 @@ const LocationMap = dynamic(() => import("./LocationMap"), {
     </div>
   ),
 });
-
 
 function statLine(
   items: { value?: number | null; type?: string; count: number }[] | undefined,
@@ -60,7 +58,24 @@ function statLine(
 
 export default function Dashboard() {
   const { language, chooseLanguage } = usePersistedLanguage();
-  const {stats, records, recordPage, pageJump, setPageJump, recordTotal, locations, activeTab, setActiveTab, isLoading, requestError, totalRecordPages, exportQuery, submit, goToRecordPage, submitPageJump} = useDashboardData();
+  const {
+    stats,
+    records,
+    recordPage,
+    pageJump,
+    setPageJump,
+    recordTotal,
+    locations,
+    activeTab,
+    setActiveTab,
+    isLoading,
+    requestError,
+    totalRecordPages,
+    exportQuery,
+    submit,
+    goToRecordPage,
+    submitPageJump,
+  } = useDashboardData();
   const t = dashboardCopy[language];
 
   return (

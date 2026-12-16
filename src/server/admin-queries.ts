@@ -66,4 +66,3 @@ export function setRecordHidden(id: number, hidden: boolean) {
     .run(hidden ? 1 : 0, id);
   return result.changes;
 }
-

@@ -11,5 +11,5 @@ for filename in ("publication_contract.py",):
         if isinstance(node, ast.Import):
             assert not any(alias.name.split(".")[0] in blocked for alias in node.names), filename
         elif isinstance(node, ast.ImportFrom):
-            assert not (node.module or "").split(".")[0] in blocked, filename
+            assert (node.module or "").split(".")[0] not in blocked, filename
 print("Python policy AST boundaries passed")

@@ -34,7 +34,12 @@ const METHODS = [
   "OPTIONS",
   "other",
 ] as const;
-import {CLIENTS,PROBES,classifyClient,classifyProbe} from "./observability-classifiers";
+import {
+  CLIENTS,
+  PROBES,
+  classifyClient,
+  classifyProbe,
+} from "./observability-classifiers";
 const AUTH = ["not_applicable", "accepted", "denied", "unconfigured"] as const;
 const STATUS = [
   "2xx",
@@ -88,7 +93,7 @@ const statusKey = (status: number): (typeof STATUS)[number] => {
   if (status >= 500 && status < 600) return "other_5xx";
   return "other";
 };
-export {classifyClient,classifyProbe} from "./observability-classifiers";
+export { classifyClient, classifyProbe } from "./observability-classifiers";
 
 function newRoute() {
   return {

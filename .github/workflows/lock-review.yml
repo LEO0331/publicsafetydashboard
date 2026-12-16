@@ -1,4 +1,4 @@
-name: Review final formatting baseline
+name: Review final formatting and visual baseline
 on:
   pull_request:
     paths:

@@ -11,4 +11,4 @@ node scripts/migrate.mjs
 python3 scripts/seed_initial_data.py --if-empty
 python3 scripts/seed_geocode_cache.py
 
-exec npm run start -- -H 0.0.0.0 -p "${PORT:-3000}"
+exec node node_modules/next/dist/bin/next start -H 0.0.0.0 -p "${PORT:-3000}"

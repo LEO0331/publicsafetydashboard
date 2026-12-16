@@ -8,7 +8,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Iterable
 
-from common import USER_AGENT, connect_db, log_import, normalize_space, now_ms
+from common import USER_AGENT, connect_db, log_import, now_ms
 from publication_contract import valid_coordinates, normalize_location
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"

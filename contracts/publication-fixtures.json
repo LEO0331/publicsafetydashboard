@@ -1,118 +1,42 @@
 {
   "version": 1,
   "urls": [
-    [
-      "https://dot.gov.taipei/synthetic.pdf",
-      true
-    ],
+    ["https://dot.gov.taipei/synthetic.pdf", true],
     [
       "https://www-ws.gov.taipei/Download.ashx?u=L2EucGRm&n=YS5wZGY%3D&icon=.PDF",
       true
     ],
-    [
-      "https://dot.gov.taipei/synthetic.pdf?private=x",
-      false
-    ],
-    [
-      "http://dot.gov.taipei/synthetic.pdf",
-      false
-    ],
-    [
-      "https://example.invalid/synthetic.pdf",
-      false
-    ],
-    [
-      "https://dot.gov.taipei@example.invalid/synthetic.pdf",
-      false
-    ],
+    ["https://dot.gov.taipei/synthetic.pdf?private=x", false],
+    ["http://dot.gov.taipei/synthetic.pdf", false],
+    ["https://example.invalid/synthetic.pdf", false],
+    ["https://dot.gov.taipei@example.invalid/synthetic.pdf", false],
     [
       "https://dot.gov.taipei/Download.ashx?u=L2EucGRm&n=YS5wZGY%3D&icon=.pdf&extra=1",
       false
     ]
   ],
   "coordinates": [
-    [
-      25,
-      121,
-      true
-    ],
-    [
-      90,
-      180,
-      true
-    ],
-    [
-      91,
-      0,
-      false
-    ],
-    [
-      0,
-      -181,
-      false
-    ],
-    [
-      null,
-      1,
-      false
-    ],
-    [
-      "25",
-      121,
-      false
-    ],
-    [
-      null,
-      null,
-      false
-    ]
+    [25, 121, true],
+    [90, 180, true],
+    [91, 0, false],
+    [0, -181, false],
+    [null, 1, false],
+    ["25", 121, false],
+    [null, null, false]
   ],
   "types": [
-    [
-      "[\"酒駕\"]",
-      true
-    ],
-    [
-      "[\"酒駕\",\"無照\"]",
-      true
-    ],
-    [
-      "[\"酒駕\",\"酒駕\"]",
-      false
-    ],
-    [
-      "[]",
-      false
-    ],
-    [
-      "[\"unknown\"]",
-      false
-    ],
-    [
-      "not-json",
-      false
-    ]
+    ["[\"酒駕\"]", true],
+    ["[\"酒駕\",\"無照\"]", true],
+    ["[\"酒駕\",\"酒駕\"]", false],
+    ["[]", false],
+    ["[\"unknown\"]", false],
+    ["not-json", false]
   ],
   "locations": [
-    [
-      "Synthetic   Road",
-      "臺北市 Synthetic Road"
-    ],
-    [
-      "台北市 Synthetic Road",
-      "台北市 Synthetic Road"
-    ],
-    [
-      " 臺北市  Synthetic Road ",
-      "臺北市 Synthetic Road"
-    ],
-    [
-      "",
-      "臺北市"
-    ],
-    [
-      "  ",
-      "臺北市"
-    ]
+    ["Synthetic   Road", "臺北市 Synthetic Road"],
+    ["台北市 Synthetic Road", "台北市 Synthetic Road"],
+    [" 臺北市  Synthetic Road ", "臺北市 Synthetic Road"],
+    ["", "臺北市"],
+    ["  ", "臺北市"]
   ]
 }

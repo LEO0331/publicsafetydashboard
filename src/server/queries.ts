@@ -185,7 +185,13 @@ export function getStats() {
   };
 }
 
-export {getReviewCount,getReviewItems,getAdminSources,setSourceHidden,setRecordHidden} from "./admin-queries";
+export {
+  getReviewCount,
+  getReviewItems,
+  getAdminSources,
+  setSourceHidden,
+  setRecordHidden,
+} from "./admin-queries";
 
 export function getLocations() {
   const coordinates = new Map(

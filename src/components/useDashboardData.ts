@@ -1,6 +1,14 @@
 "use client";
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { type Stats, type AggregateRow as RecordRow, type LocationItem, fetchValidated, isStats, isRecords, isLocations } from "./publicContracts";
+import {
+  type Stats,
+  type AggregateRow as RecordRow,
+  type LocationItem,
+  fetchValidated,
+  isStats,
+  isRecords,
+  isLocations,
+} from "./publicContracts";
 const RECORD_PAGE_SIZE = 50;
 export function useDashboardData() {
   const [stats, setStats] = useState<Stats | null>(null);
@@ -121,5 +129,22 @@ export function useDashboardData() {
     goToRecordPage(requestedPage);
   }
 
-  return {stats, records, recordPage, pageJump, setPageJump, recordTotal, locations, activeTab, setActiveTab, isLoading, requestError, totalRecordPages, exportQuery, submit, goToRecordPage, submitPageJump};
+  return {
+    stats,
+    records,
+    recordPage,
+    pageJump,
+    setPageJump,
+    recordTotal,
+    locations,
+    activeTab,
+    setActiveTab,
+    isLoading,
+    requestError,
+    totalRecordPages,
+    exportQuery,
+    submit,
+    goToRecordPage,
+    submitPageJump,
+  };
 }

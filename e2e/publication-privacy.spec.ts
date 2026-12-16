@@ -31,8 +31,11 @@ test("dashboard handles rejected requests without stale record display", async (
   await expect(page.getByTestId("record-row")).toHaveCount(0);
 });
 
-test("synthetic aggregate table visual regression",async({page})=>{
+test("synthetic aggregate table visual regression", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("record-row")).toHaveCount(2);
-  await expect(page.locator("table")).toHaveScreenshot("aggregate-table.png",{animations:"disabled",maxDiffPixelRatio:0.005});
+  await expect(page.locator("table")).toHaveScreenshot("aggregate-table.png", {
+    animations: "disabled",
+    maxDiffPixelRatio: 0.005,
+  });
 });
