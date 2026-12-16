@@ -37,7 +37,10 @@ for (const file of files) {
       ts.sys,
     ).resolvedModule?.resolvedFileName;
     if (!resolved) {
-      if (spec.startsWith(".")) errors.push(file + ": unresolved " + spec);
+      const asset = path.resolve(path.dirname(file), spec);
+      const css = spec.endsWith(".css") && fs.existsSync(asset);
+      if (spec.startsWith(".") && !css)
+        errors.push(file + ": unresolved " + spec);
       return;
     }
     const target = path.resolve(resolved);
@@ -47,10 +50,8 @@ for (const file of files) {
       outgoing.add(target);
       edges++;
     }
-    const relative = path
-      .relative(process.cwd(), target)
-      .split(path.sep)
-      .join("/");
+    const relativePath = path.relative(process.cwd(), target);
+    const relative = relativePath.split(path.sep).join("/");
     if (
       /^(src\/(server|db)\/)/.test(file) &&
       /^(src\/components\/|app\/)/.test(relative)
@@ -126,10 +127,8 @@ const visiting = new Set();
 const visited = new Set();
 function checkCycles(file, chain = []) {
   if (visiting.has(file)) {
-    errors.push(
-      "Runtime dependency cycle: " +
-        [...chain, file].map((p) => path.relative(process.cwd(), p)).join(" -> "),
-    );
+    const cycle = [...chain, file].map((p) => path.relative(process.cwd(), p));
+    errors.push("Runtime dependency cycle: " + cycle.join(" -> "));
     return;
   }
   if (visited.has(file)) return;
