@@ -1,0 +1,5 @@
+# Assurance roadmap
+
+PSD-01–03: approved provenance, aggregate public projections, reviewed replacement, startup synchronization and durable storage policy. Existing identifiable seed/history requires owner-controlled private migration; scheduled CI no longer commits or uploads raw candidate data. PSD-04: required checks configuration and review-only refresh; owner must activate ruleset. PSD-07/08/12: versioned public contract, shared fixture parity, DB constraints and strict filters. PSD-09/21: shared client validators, abortable reads, bounded logs and provider responses, maintenance budgets. PSD-19: bounded abstract publication and admin models; they do not prove implementation refinement. No live data operations, deployment, or branch protection changes from this PR.
+
+A production release must not proceed until private ingestion/storage, retention, backups and withdrawal governance have been explicitly reviewed. Public aggregate projections minimize data but are not proof of anonymization. Keep operational logs and fixtures synthetic. Preserve existing security checks. Retain all evidence and record remaining limitations.
