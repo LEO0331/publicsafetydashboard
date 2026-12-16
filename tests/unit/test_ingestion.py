@@ -148,7 +148,7 @@ class IngestionTests(unittest.TestCase):
             def __exit__(self, exc_type, exc, traceback):
                 return False
 
-            def read(self):
+            def read(self, _size=-1):
                 return self.payload
 
         def fake_urlopen(request, timeout):
@@ -172,9 +172,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (
@@ -221,9 +222,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (
@@ -260,9 +262,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (

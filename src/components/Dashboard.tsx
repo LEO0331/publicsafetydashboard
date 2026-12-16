@@ -61,25 +61,43 @@ export default function Dashboard() {
   }, [filters]);
 
   useEffect(() => {
-    let cancelled = false;
+    const controller = new AbortController();
+    void Promise.all([
+      fetchValidated("/api/stats", controller.signal, isStats),
+      fetchValidated("/api/locations", controller.signal, isLocations),
+    ]).then(([nextStats, nextLocations]) => {
+      if (!controller.signal.aborted) {
+        setStats(nextStats);
+        setLocations(nextLocations);
+      }
+    }).catch(() => { if (!controller.signal.aborted) setRequestError(true); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
     async function load() {
       setIsLoading(true);
-      const [statsRes, recordsRes, locationsRes] = await Promise.all([fetch("/api/stats"), fetch(`/api/records?${query}`), fetch("/api/locations")]);
-      if (cancelled) return;
-      const recordsBody = (await recordsRes.json()) as RecordsResponse;
-      setStats(await statsRes.json());
-      setRecords(recordsBody.rows);
-      setRecordTotal(recordsBody.total);
-      setRecordPage(recordsBody.page);
-      setPageJump(String(recordsBody.page));
-      setRecordPageSize(recordsBody.pageSize);
-      setLocations(await locationsRes.json());
-      setIsLoading(false);
+      try {
+        const body = await fetchValidated(`/api/records?${query}`, controller.signal, isRecords);
+        if (controller.signal.aborted) return;
+        setRecords(body.rows);
+        setRecordTotal(body.total);
+        setRecordPage(body.page);
+        setPageJump(String(body.page));
+        setRecordPageSize(body.pageSize);
+      } catch {
+        if (!controller.signal.aborted) {
+          setRequestError(true);
+          setRecords([]);
+          setRecordTotal(0);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
+      }
     }
     void load();
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, [query]);
 
   function submit(event: FormEvent<HTMLFormElement>) {

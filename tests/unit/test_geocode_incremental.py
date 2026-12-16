@@ -32,7 +32,7 @@ class FakeResponse:
     def __exit__(self, *_):
         return False
 
-    def read(self):
+    def read(self, _size=-1):
         return self.payload
 
 
@@ -42,9 +42,10 @@ class IncrementalGeocodeTests(unittest.TestCase):
         self.db_path.parent.mkdir(exist_ok=True)
         with sqlite3.connect(self.db_path, factory=ClosingConnection) as conn:
             conn.executescript("""
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (

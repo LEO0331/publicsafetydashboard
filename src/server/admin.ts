@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { jsonNoStore } from "./http";
 import { adminSessions, assertAdminMutation, sessionIdentifier } from "./admin-session";
-import { recordAuthentication } from "./observability";
+import { emitInvalidSessionAudit } from "./auth-audit";
 
 const execFileAsync = promisify(execFile);
 
@@ -12,7 +12,7 @@ export function assertAdmin(request: Request) {
   }
   const identifier = sessionIdentifier(request);
   if (!adminSessions().lookup(identifier, false)) {
-    recordAuthentication("auth_session_invalid", 401);
+    emitInvalidSessionAudit();
     return jsonNoStore({ error: "Unauthorized" }, { status: 401 });
   }
   const forbidden = assertAdminMutation(request);

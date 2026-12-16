@@ -22,7 +22,7 @@ def published_locations() -> set[str]:
             row[0]
             for row in conn.execute(
                 "SELECT DISTINCT r.location_text FROM offender_records r "
-                "JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0 "
+                "JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1 "
                 "AND r.location_text IS NOT NULL AND r.location_text != ''"
             )
         }
@@ -33,7 +33,7 @@ def dashboard_counts() -> dict[str, int | str | None]:
     with connect_db() as conn:
         totals = conn.execute(
             "SELECT COUNT(*) AS records FROM offender_records r JOIN sources s ON s.id = r.source_id "
-            "WHERE r.is_hidden = 0 AND s.is_hidden = 0"
+            "WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1"
         ).fetchone()
         # The cache is keyed by normalized query, while published strings stay intact.
         cached_queries = {
@@ -44,7 +44,7 @@ def dashboard_counts() -> dict[str, int | str | None]:
         }
         mapped = sum(normalized_query(location) in cached_queries for location in locations)
         latest = conn.execute(
-            "SELECT title FROM sources WHERE parse_status = 'parsed' AND is_hidden = 0 "
+            "SELECT title FROM sources WHERE parse_status = 'parsed' AND is_hidden = 0 AND publication_approved = 1 "
             "ORDER BY published_date DESC, id DESC LIMIT 1"
         ).fetchone()
     return {
@@ -128,7 +128,7 @@ def refresh_monthly(
             export_geocode_cache()
         except Exception as exc:
             # Parsed official data is publishable even when map enrichment fails.
-            geocode_error = str(exc)
+            geocode_error = type(exc).__name__
 
     return {
         "new_announcements": len(new_sources),

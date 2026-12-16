@@ -3,17 +3,10 @@
 import "leaflet/dist/leaflet.css";
 import { useMemo, useState } from "react";
 import { CircleMarker, MapContainer, Popup, TileLayer } from "react-leaflet";
-import { formatDate, formatViolationType, Language, mapCopy, separatorFor } from "./uiLanguage";
+import { formatViolationType, Language, mapCopy, separatorFor } from "./uiLanguage";
 
-type LocationItem = {
-  location: string;
-  count: number;
-  lat: number | null;
-  lng: number | null;
-  dateMin: number | null;
-  dateMax: number | null;
-  types: { type: string; count: number }[];
-};
+import type { LocationItem } from "./publicContracts";
+
 
 const DEFAULT_VISIBLE_LOCATIONS = 12;
 
@@ -74,7 +67,6 @@ export default function LocationMap({ locations, language = "zh" }: { locations:
                   {t.incidents}: {item.count}
                 </span>
                 <span className="mt-1 block text-xs text-[var(--muted)]">
-                  {t.date}: {formatDate(item.dateMin, language, t.noDate)} {t.to} {formatDate(item.dateMax, language, t.noDate)}
                 </span>
                 <span className="mt-1 block text-xs text-[var(--muted)]">
                   {t.typeBreakdown}: {formatTypes(item.types, language)}
@@ -111,7 +103,6 @@ export default function LocationMap({ locations, language = "zh" }: { locations:
                       {t.incidents}: {item.count}
                     </div>
                     <div>
-                      {t.date}: {formatDate(item.dateMin, language, t.noDate)} {t.to} {formatDate(item.dateMax, language, t.noDate)}
                     </div>
                     <div>
                       {t.typeBreakdown}: {formatTypes(item.types, language)}

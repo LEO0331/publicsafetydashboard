@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import { assertAdmin } from "./admin";
+import { installInvalidSessionAudit } from "./auth-audit";
 import { ImportBodyTooLargeError, ImportBodyTimeoutError } from "./announcement-import";
 import { jsonNoStore } from "./http";
 
@@ -266,6 +267,7 @@ export function recordAuthentication(action: Extract<AuditAction, `auth_${string
   }
 }
 
+installInvalidSessionAudit(() => recordAuthentication("auth_session_invalid", 401));
 export function securityBackup() { return tracker().backup(); }
 export function securityCsv() { return tracker().csv(); }
 export function restoreSecurity(text: string) { return tracker().restore(text); }
