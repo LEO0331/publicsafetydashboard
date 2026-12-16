@@ -1,0 +1,9 @@
+node_modules
+.next
+.tmp-test
+.tmp-tests
+.lighthouseci
+playwright-report
+test-results
+reports
+data/seed

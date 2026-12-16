@@ -1,0 +1,25 @@
+{
+  "entry": [
+    "app/**/page.tsx",
+    "app/**/layout.tsx",
+    "app/**/route.ts",
+    "src/components/Dashboard.tsx",
+    "e2e/**/*.ts",
+    "tests/integration/*.mjs",
+    "scripts/*.mjs",
+    "drizzle.config.ts",
+    "playwright.config.ts",
+    "next.config.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "app/**/*.{ts,tsx}",
+    "scripts/*.mjs"
+  ],
+  "ignore": [
+    "next-env.d.ts"
+  ],
+  "ignoreDependencies": [
+    "@stryker-mutator/command-runner"
+  ]
+}

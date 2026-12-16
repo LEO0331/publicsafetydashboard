@@ -1,0 +1,42 @@
+name: Review toolchain lock candidates
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/lock-review.yml"
+permissions:
+  contents: read
+jobs:
+  locks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Review dependency removal
+        run: |
+          if grep -R -nE '^(import (pandas|fitz|pymupdf)|from (pandas|fitz|pymupdf))' scripts tests; then exit 1; fi
+      - run: npm install --package-lock-only --ignore-scripts
+      - run: npm ci
+      - run: python -m pip install pip-tools
+      - run: pip-compile --generate-hashes --output-file requirements.txt requirements.in
+      - run: pip-compile --generate-hashes --output-file requirements-dev.txt requirements-dev.in
+      - run: python -m pip install --require-hashes -r requirements-dev.txt
+      - run: npm run format
+      - name: Emit only reviewed source and lock changes
+        run: |
+          { git diff --name-only; echo requirements-dev.txt; } | sort -u | while read -r file; do
+            case "$file" in data/*|*.db|logs/*) exit 1;; esac
+            test -f "$file" || continue
+            node --input-type=module -e 'import fs from "node:fs";const f=process.argv[1];const b=fs.readFileSync(f).toString("base64");for(let i=0;i<b.length;i+=8000)console.log("REVIEW_DATA "+f+" "+b.slice(i,i+8000));' "$file"
+          done
+      - run: npm audit --audit-level=moderate
+      - run: python -m pip_audit -r requirements.txt
+      - run: npm run typecheck && npm run lint && npm run check:architecture
+      - run: npm test

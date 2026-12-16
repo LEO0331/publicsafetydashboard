@@ -1,0 +1,7 @@
+-r requirements.in
+coverage>=7.10,<8
+ruff>=0.14,<1
+mypy>=1.19,<2
+hypothesis>=6.130,<7
+pip-audit>=2.9,<3
+mutmut>=3.3,<4
