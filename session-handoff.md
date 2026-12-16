@@ -1,5 +1,13 @@
 # Session Handoff — 2026-12-16
 
+## PR #24 second CI repair (2026-12-16)
+
+- At 8d1575b, [CI 49701438566](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49701438566) passed application verification (19 E2E; Lighthouse median dashboard 0.98, admin 0.99) and formal. Assurance stopped at Prettier on the architecture checker. Debian 13 image passed smoke but Trivy found 74 high and zero critical OS vulnerabilities. Python mutation reached clean repeat but failed on Hypothesis differing_executors; TypeScript mutation executed successfully, not a validated quality score.
+- Commits 4bdd893 and 2891979 simplify architecture formatting, recognize existing CSS assets, keep Hypothesis decorators on stable functions with unittest wrappers and no suppressed health checks, and use the official digest-pinned Node 22.23.5 Alpine 3.24 image for matching native build/runtime ABI. Hash-locked Python installation is wheel-only; pip/build tools are excluded from runtime. Native SQLite and Python PDF/SSL import smoke checks added. No quality thresholds or security scan exclusions changed.
+- New container build/scan, native compatibility, assurance and mutation results remain unverified until CI completes. No local init.sh through MCP. Knip and mutation score remain diagnostic; private publication/storage and ruleset owner decisions remain open. Keep draft, no merge/deployment.
+
+Previous checkpoint:
+
 ## PR #24 CI repair candidate (2026-12-16)
 
 - At 3b69388, [CI](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49700115938) passed E2E, assurance and TLC but failed Lighthouse (dashboard performance 0.86 median; required 0.90) and Trivy (80 high, 2 critical Debian OS findings). [Mutation run](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49700115973) completed TypeScript mutation execution, but Python failed because trampoline module names differed. TypeScript mutation quality is still diagnostic, not a passing score.
