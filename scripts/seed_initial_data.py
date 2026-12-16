@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 from announcement_reviews import apply_withdrawals, checked_digest, is_public_announcement_pdf, is_retired, load_reviews, withdrawn_or_superseded
@@ -9,7 +10,7 @@ from common import connect_db, now_ms
 from record_visibility import replacement_visibility
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED_PATH = ROOT / "data" / "seed" / "initial_announcements.json"
+SEED_PATH = Path(os.environ.get("PSD_SEED_PATH", str(ROOT / "data" / "seed" / "initial_announcements.json")))
 
 
 def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:

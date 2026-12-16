@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -11,7 +12,7 @@ from urllib.parse import parse_qsl, urlsplit
 from announcement_download import validate_announcement_url
 from common import ROOT
 
-REVIEW_PATH = ROOT / "data" / "seed" / "announcement_reviews.json"
+REVIEW_PATH = Path(os.environ.get("PSD_REVIEW_PATH", str(ROOT / "data" / "seed" / "announcement_reviews.json")))
 
 
 @dataclass(frozen=True)

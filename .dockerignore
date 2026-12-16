@@ -22,3 +22,12 @@ __pycache__
 **/*.sqlite-*
 **/*.sqlite3-*
 .DS_Store
+
+# Personal records and local artifacts never enter a release image.
+data/seed/initial_announcements.json
+requirements-dev.txt
+requirements-dev.in
+reports
+.hypothesis
+.coverage
+.mutmut-cache
