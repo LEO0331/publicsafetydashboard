@@ -8,18 +8,38 @@ mkdirSync(path.dirname(dbPath), { recursive: true });
 
 const db = new Database(dbPath);
 const migrationsDir = path.join(process.cwd(), "drizzle", "migrations");
-for (const file of readdirSync(migrationsDir).filter((name) => name.endsWith(".sql")).sort()) {
+for (const file of readdirSync(migrationsDir)
+  .filter((name) => name.endsWith(".sql"))
+  .sort()) {
   db.exec(readFileSync(path.join(migrationsDir, file), "utf-8"));
 }
 
 const date = (value) => new Date(`${value}T00:00:00Z`).getTime();
 
 const sourceA = db
-  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status) VALUES (?, ?, ?, ?, ?) RETURNING id")
-  .get("115.05.23 臺北市酒駕累犯公告", "https://example.test/source-a", "https://example.test/a.pdf", date("2026-05-23"), "parsed");
+  .prepare(
+    "INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status, content_hash, publication_approved) VALUES (?, ?, ?, ?, ?, ?, 1) RETURNING id",
+  )
+  .get(
+    "115.05.23 臺北市酒駕累犯公告",
+    "https://example.test/source-a",
+    "https://dot.gov.taipei/fixture-a.pdf",
+    date("2026-05-23"),
+    "parsed",
+    "a".repeat(64),
+  );
 const sourceB = db
-  .prepare("INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status) VALUES (?, ?, ?, ?, ?) RETURNING id")
-  .get("115.05.24 臺北市拒測累犯公告", "https://example.test/source-b", "https://example.test/b.pdf", date("2026-05-24"), "parsed");
+  .prepare(
+    "INSERT INTO sources (title, source_url, pdf_url, published_date, parse_status, content_hash, publication_approved) VALUES (?, ?, ?, ?, ?, ?, 1) RETURNING id",
+  )
+  .get(
+    "115.05.24 臺北市拒測累犯公告",
+    "https://example.test/source-b",
+    "https://dot.gov.taipei/fixture-b.pdf",
+    date("2026-05-24"),
+    "parsed",
+    "b".repeat(64),
+  );
 
 const insertRecord = db.prepare(`
   INSERT INTO offender_records
@@ -80,10 +100,10 @@ insertRecord.run({
 });
 
 db.prepare(
-  "INSERT INTO geocoded_locations (location_text, normalized_query, lat, lng, geocode_provider, confidence, geocoded_at) VALUES (?, ?, ?, ?, 'fixture', ?, ?)"
+  "INSERT INTO geocoded_locations (location_text, normalized_query, lat, lng, geocode_provider, confidence, geocoded_at) VALUES (?, ?, ?, ?, 'fixture', ?, ?)",
 ).run("忠孝東路一段", "臺北市 忠孝東路一段", 25.044, 121.523, 1, Date.now());
 db.prepare(
-  "INSERT INTO geocoded_locations (location_text, normalized_query, lat, lng, geocode_provider, confidence, geocoded_at) VALUES (?, ?, ?, ?, 'fixture', ?, ?)"
+  "INSERT INTO geocoded_locations (location_text, normalized_query, lat, lng, geocode_provider, confidence, geocoded_at) VALUES (?, ?, ?, ?, 'fixture', ?, ?)",
 ).run("南京東路三段", "臺北市 南京東路三段", 25.052, 121.545, 1, Date.now());
 
 db.close();

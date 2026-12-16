@@ -22,7 +22,7 @@ def published_locations() -> set[str]:
             row[0]
             for row in conn.execute(
                 "SELECT DISTINCT r.location_text FROM offender_records r "
-                "JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0 "
+                "JOIN sources s ON s.id = r.source_id WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1 "
                 "AND r.location_text IS NOT NULL AND r.location_text != ''"
             )
         }
@@ -33,7 +33,7 @@ def dashboard_counts() -> dict[str, int | str | None]:
     with connect_db() as conn:
         totals = conn.execute(
             "SELECT COUNT(*) AS records FROM offender_records r JOIN sources s ON s.id = r.source_id "
-            "WHERE r.is_hidden = 0 AND s.is_hidden = 0"
+            "WHERE r.is_hidden = 0 AND s.is_hidden = 0 AND s.publication_approved = 1 AND s.parse_status = 'parsed' AND r.needs_review = 0 AND r.parser_confidence = 1"
         ).fetchone()
         # The cache is keyed by normalized query, while published strings stay intact.
         cached_queries = {
@@ -44,7 +44,7 @@ def dashboard_counts() -> dict[str, int | str | None]:
         }
         mapped = sum(normalized_query(location) in cached_queries for location in locations)
         latest = conn.execute(
-            "SELECT title FROM sources WHERE parse_status = 'parsed' AND is_hidden = 0 "
+            "SELECT title FROM sources WHERE parse_status = 'parsed' AND is_hidden = 0 AND publication_approved = 1 "
             "ORDER BY published_date DESC, id DESC LIMIT 1"
         ).fetchone()
     return {
@@ -91,7 +91,8 @@ def refresh_monthly(
         crawl(page_size=105, max_pages=max_pages)
         with connect_db() as conn:
             new_sources = [
-                row for row in conn.execute(
+                row
+                for row in conn.execute(
                     "SELECT title, pdf_url FROM sources WHERE parse_status = 'discovered' ORDER BY published_date, id"
                 )
                 if row["pdf_url"] not in existing_urls
@@ -114,10 +115,7 @@ def refresh_monthly(
     source_count, exported_records = export_initial_seed(Path(os.environ.get("SQLITE_PATH", "drizzle/dev.db")))
     new_locations = published_locations() - before_locations
     with connect_db() as conn:
-        cached_queries = {
-            row[0]
-            for row in conn.execute("SELECT normalized_query FROM geocoded_locations")
-        }
+        cached_queries = {row[0] for row in conn.execute("SELECT normalized_query FROM geocoded_locations")}
     already_cached = sum(normalized_query(location) in cached_queries for location in new_locations)
 
     geocode = {"attempted": 0, "success": 0, "not_found": 0, "deferred": 0, "remaining": 0}
@@ -128,7 +126,7 @@ def refresh_monthly(
             export_geocode_cache()
         except Exception as exc:
             # Parsed official data is publishable even when map enrichment fails.
-            geocode_error = str(exc)
+            geocode_error = type(exc).__name__
 
     return {
         "new_announcements": len(new_sources),
@@ -146,29 +144,32 @@ def refresh_monthly(
 
 def summary_markdown(result: dict) -> str:
     geo = result["geocode"]
-    return "\n".join(
-        [
-            "## Taipei DOT monthly refresh",
-            "",
-            f"Latest eligible announcement: {result['latest_announcement'] or 'none'}",
-            f"New announcements: {result['new_announcements']}",
-            f"Reviewed replacements: {result['reviewed_replacements']}",
-            f"New parsed records: {result['new_parsed_records']}",
-            "",
-            f"New unique locations: {result['new_unique_locations']}",
-            f"Already cached: {result['already_cached']}",
-            f"Geocoded successfully: {geo.get('success', 0)}",
-            f"Not found: {geo.get('not_found', 0)}",
-            f"Deferred/transient: {geo.get('deferred', 0)}",
-            f"Remaining pending: {geo.get('remaining', 0)}",
-            f"Geocoder error: {result['geocode_error'] or 'none'}",
-            "",
-            f"Total dashboard records: {result['total_records']}",
-            f"Unique published locations: {result['unique_locations']}",
-            f"Mapped locations: {result['mapped_locations']}",
-            f"Unmapped locations: {result['unmapped_locations']}",
-        ]
-    ) + "\n"
+    return (
+        "\n".join(
+            [
+                "## Taipei DOT monthly refresh",
+                "",
+                f"Latest eligible announcement: {result['latest_announcement'] or 'none'}",
+                f"New announcements: {result['new_announcements']}",
+                f"Reviewed replacements: {result['reviewed_replacements']}",
+                f"New parsed records: {result['new_parsed_records']}",
+                "",
+                f"New unique locations: {result['new_unique_locations']}",
+                f"Already cached: {result['already_cached']}",
+                f"Geocoded successfully: {geo.get('success', 0)}",
+                f"Not found: {geo.get('not_found', 0)}",
+                f"Deferred/transient: {geo.get('deferred', 0)}",
+                f"Remaining pending: {geo.get('remaining', 0)}",
+                f"Geocoder error: {result['geocode_error'] or 'none'}",
+                "",
+                f"Total dashboard records: {result['total_records']}",
+                f"Unique published locations: {result['unique_locations']}",
+                f"Mapped locations: {result['mapped_locations']}",
+                f"Unmapped locations: {result['unmapped_locations']}",
+            ]
+        )
+        + "\n"
+    )
 
 
 def main() -> None:

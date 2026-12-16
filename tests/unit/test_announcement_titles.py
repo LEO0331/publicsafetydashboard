@@ -53,12 +53,16 @@ class AnnouncementTitleTests(unittest.TestCase):
             '<a href="/other.pdf">116.08臺北市酒(毒)駕及拒測累犯三次以上且設籍本市者公告名單</a>',
             '<a href="/regular.pdf">117.12.18臺北市酒（毒）駕及拒測累犯公布名單</a>',
         )
-        with patch.object(crawl_sources, "fetch_html", side_effect=pages), patch.object(
-            crawl_sources, "upsert_sources", return_value=1
-        ) as upsert, patch.object(crawl_sources.time, "sleep"):
+        with (
+            patch.object(crawl_sources, "fetch_html", side_effect=pages),
+            patch.object(crawl_sources, "upsert_sources", return_value=1) as upsert,
+            patch.object(crawl_sources.time, "sleep"),
+        ):
             self.assertEqual(crawl_sources.crawl(max_pages=2, delay_seconds=0), 1)
         upsert.assert_called_once()
-        self.assertEqual([link.title for link in upsert.call_args.args[0]], ["117.12.18臺北市酒（毒）駕及拒測累犯公布名單"])
+        self.assertEqual(
+            [link.title for link in upsert.call_args.args[0]], ["117.12.18臺北市酒（毒）駕及拒測累犯公布名單"]
+        )
 
 
 if __name__ == "__main__":

@@ -40,7 +40,9 @@ def export_geocode_cache(output_path: Path = DEFAULT_OUTPUT) -> int:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export resolved and permanent not-found geocode rows to a deployable JSON seed.")
+    parser = argparse.ArgumentParser(
+        description="Export resolved and permanent not-found geocode rows to a deployable JSON seed."
+    )
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     count = export_geocode_cache(args.output)

@@ -1,0 +1,31 @@
+{
+  "version": 4,
+  "sources": [
+    {
+      "title": "Synthetic publication",
+      "sourceUrl": "https://dot.gov.taipei/",
+      "pdfUrl": "https://dot.gov.taipei/synthetic.pdf",
+      "publishedDate": 1790000000000,
+      "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "records": [
+        {
+          "sequenceNo": "1",
+          "name": "Synthetic",
+          "violationDate": 1790000000000,
+          "lawArticle": null,
+          "locationText": "Synthetic Road",
+          "factText": "Synthetic fact",
+          "violationCount": 2,
+          "violationTypes": [
+            "酒駕"
+          ],
+          "alcoholMgPerL": null,
+          "unlicensed": false,
+          "hasPhoto": false,
+          "parserConfidence": 1,
+          "needsReview": false
+        }
+      ]
+    }
+  ]
+}

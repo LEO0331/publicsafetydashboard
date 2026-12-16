@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
 import sqlite3
 from dataclasses import dataclass
@@ -11,7 +12,7 @@ from urllib.parse import parse_qsl, urlsplit
 from announcement_download import validate_announcement_url
 from common import ROOT
 
-REVIEW_PATH = ROOT / "data" / "seed" / "announcement_reviews.json"
+REVIEW_PATH = Path(os.environ.get("PSD_REVIEW_PATH", str(ROOT / "data" / "seed" / "announcement_reviews.json")))
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,11 @@ def is_public_announcement_pdf(url: str) -> bool:
             if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", value):
                 return False
             padded = value + "=" * (-len(value) % 4)
-            if not base64.b64decode(padded, validate=True).decode("utf-8").lower().endswith(".pdf"):
+            decoded = base64.b64decode(padded, validate=True)
+            encoded = base64.b64encode(decoded).decode("ascii")
+            if encoded.rstrip("=") != value.rstrip("=") or ("=" in value and encoded != value):
+                return False
+            if not decoded.decode("utf-8").lower().endswith(".pdf"):
                 return False
         return True
     except ValueError:
@@ -73,25 +78,44 @@ def load_reviews() -> dict[str, AnnouncementReview]:
         if action == "replace":
             previous = checked_digest(item["previousSha256"])
         if (
-            url in reviews or action not in ("replace", "withdraw") or previous == digest
-            or digest in retired or previous in retired or len(retired) != len(set(retired))
+            url in reviews
+            or action not in ("replace", "withdraw")
+            or previous == digest
+            or digest in retired
+            or previous in retired
+            or len(retired) != len(set(retired))
         ):
             raise ValueError("Invalid or duplicate reviewed announcement")
         reviews[url] = AnnouncementReview(action, digest, previous, retired)
     return reviews
 
 
-def withdrawn_or_superseded(
-    reviews: dict[str, AnnouncementReview], url: str, digest: str | None
-) -> bool:
+def withdrawn_or_superseded(reviews: dict[str, AnnouncementReview], url: str, digest: str | None) -> bool:
     review = reviews.get(url)
     if review and review.action == "withdraw":
         return True
     return digest is not None and any(digest in item.blocked_digests for item in reviews.values())
 
 
+def is_retired(conn: sqlite3.Connection, url: str, digest: str) -> bool:
+    return (
+        conn.execute(
+            "SELECT 1 FROM publication_tombstones WHERE (kind='url' AND value=?) OR (kind='digest' AND value=?)",
+            (url, digest),
+        ).fetchone()
+        is not None
+    )
+
+
 def apply_withdrawals(conn: sqlite3.Connection, reviews: dict[str, AnnouncementReview]) -> None:
     for url, review in reviews.items():
+        conn.executemany(
+            "INSERT OR IGNORE INTO publication_tombstones(kind,value) VALUES ('digest',?)",
+            [(digest,) for digest in review.blocked_digests],
+        )
         if review.action == "withdraw":
+            conn.execute("INSERT OR IGNORE INTO publication_tombstones(kind,value) VALUES ('url',?)", (url,))
             conn.execute("DELETE FROM sources WHERE pdf_url = ?", (url,))
-            conn.executemany("DELETE FROM sources WHERE content_hash = ?", [(digest,) for digest in review.blocked_digests])
+            conn.executemany(
+                "DELETE FROM sources WHERE content_hash = ?", [(digest,) for digest in review.blocked_digests]
+            )

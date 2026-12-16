@@ -1,3 +1,28 @@
+# Session Handoff — 2026-12-16
+
+## PR #24 second CI repair (2026-12-16)
+
+- At 8d1575b, [CI 49701438566](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49701438566) passed application verification (19 E2E; Lighthouse median dashboard 0.98, admin 0.99) and formal. Assurance stopped at Prettier on the architecture checker. Debian 13 image passed smoke but Trivy found 74 high and zero critical OS vulnerabilities. Python mutation reached clean repeat but failed on Hypothesis differing_executors; TypeScript mutation executed successfully, not a validated quality score.
+- Commits 4bdd893 and 2891979 simplify architecture formatting, recognize existing CSS assets, keep Hypothesis decorators on stable functions with unittest wrappers and no suppressed health checks, and use the official digest-pinned Node 22.23.5 Alpine 3.24 image for matching native build/runtime ABI. Hash-locked Python installation is wheel-only; pip/build tools are excluded from runtime. Native SQLite and Python PDF/SSL import smoke checks added. No quality thresholds or security scan exclusions changed.
+- New container build/scan, native compatibility, assurance and mutation results remain unverified until CI completes. No local init.sh through MCP. Knip and mutation score remain diagnostic; private publication/storage and ruleset owner decisions remain open. Keep draft, no merge/deployment.
+
+Previous checkpoint:
+
+## PR #24 CI repair candidate (2026-12-16)
+
+- At 3b69388, [CI](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49700115938) passed E2E, assurance and TLC but failed Lighthouse (dashboard performance 0.86 median; required 0.90) and Trivy (80 high, 2 critical Debian OS findings). [Mutation run](https://github.com/LEO0331/publicsafetydashboard/actions/runs/49700115973) completed TypeScript mutation execution, but Python failed because trampoline module names differed. TypeScript mutation quality is still diagnostic, not a passing score.
+- Candidate renders only existing validated aggregate statistics on each dashboard request, removes initial dashboard entrance delays, defers location reads to the map tab, retains client revalidation, adds no-JavaScript aggregate regression, and reports both Lighthouse routes without changing thresholds. Python tests import the mutmut-qualified module; the absolute PYTHONPATH override is removed. The TypeScript AST graph now resolves runtime imports/re-exports and fails on empty traversal, cycles and forbidden edges, replacing the zero-module dependency-cruiser command. Knip remains diagnostic; the unused dependency-cruiser package/config remain pending removal.
+- Container candidate uses the exact Node 22.23.5 Debian trixie runtime tag, isolates hashed Python dependencies in a venv and excludes runtime pip/build tools. Existing build digest retained. Runtime tag is not yet digest-pinned; obtain the digest from a successful CI build and pin it before release. No Trivy exceptions or gate changes. A clean scan, native/Python ABI compatibility, new browser baseline and all final-head checks remain unverified. Local init/build could not be run with the MCP-only checkout.
+- Owner decisions on private seed, retention/storage/backups and branch protection remain open. Do not merge/deploy.
+
+Previous checkpoint:
+
+Current objective: complete and verify PSD-01–24 in draft PR #24 (engineering/agent-readiness-backlog).
+
+Evidence and per-item limitations: docs/assurance-roadmap.md. ADR: docs/adr/0001-publication-boundary.md. Prior full CI is not final-head verification. Latest checkpoint f240817 passed format/visual generation, expanded coverage, assurance and formal. The final synthetic golden is committed and the ambiguous error-alert locator has been narrowed. Prior container smoke passed but scan remains blocking at 80 high and 2 critical OS findings; prior browser run was 16 pass/2 fail before these two test fixes. Do not claim all checks green. Resolve dependency-cruiser zero-module scan, remaining Knip findings, mutmut sandbox mismatch, mutation results, container vulnerabilities and final E2E/Lighthouse. Owner must approve private seed/retention/storage and activate main ruleset. No live data fetch, main modification, merge or deployment performed.
+
+---
+
 # Session Handoff
 
 Last Updated: 2026-11-27

@@ -2,16 +2,23 @@ import { expect, test } from "@playwright/test";
 import { csrfHeaders, loginApi } from "./fixtures/admin-auth";
 
 test.describe("核心業務流程", () => {
-  test("儀表板會從 SQLite 經 API 顯示統計、資料列，並套用違規篩選", async ({ page, request }) => {
+  test("儀表板會從 SQLite 經 API 顯示統計、資料列，並套用違規篩選", async ({
+    page,
+    request,
+  }) => {
     await page.goto("/");
 
     await expect(page.getByTestId("dashboard-page")).toBeVisible();
-    await expect(page.getByTestId("total-records")).toHaveText("3");
+    await expect(page.getByTestId("total-records")).toHaveText("2");
     await expect(page.getByTestId("announcement-count")).toHaveText("2");
     await expect(page.getByText("忠孝東路一段：2 筆")).toBeVisible();
-    await expect(page.getByTestId("record-row")).toHaveCount(3);
-    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 3 / 3 筆，第 1 / 1 頁");
-    await expect(page.getByTestId("data-freshness")).toContainText("待人工檢查");
+    await expect(page.getByTestId("record-row")).toHaveCount(2);
+    await expect(page.getByTestId("visible-record-count")).toHaveText(
+      "目前顯示 2 / 2 組，第 1 / 1 頁",
+    );
+    await expect(page.getByTestId("data-freshness")).toContainText(
+      "待人工檢查",
+    );
     await expect(page.getByTestId("needs-review-count")).toHaveText("1");
     await expect(page.getByTestId("records-prev-page")).toBeDisabled();
     await expect(page.getByTestId("records-next-page")).toBeDisabled();
@@ -23,27 +30,35 @@ test.describe("核心業務流程", () => {
     await page.getByTestId("filter-location").fill("忠孝");
     await page.getByTestId("apply-filters").click();
 
-    await expect(page.getByTestId("visible-record-count")).toHaveText("目前顯示 1 / 1 筆，第 1 / 1 頁");
+    await expect(page.getByTestId("visible-record-count")).toHaveText(
+      "目前顯示 1 / 1 組，第 1 / 1 頁",
+    );
     await expect(page.getByTestId("record-row")).toHaveCount(1);
     const filteredRow = page.getByTestId("record-row").first();
-    await expect(filteredRow).toContainText("陳小安");
+    await expect(filteredRow).not.toContainText("陳小安");
     await expect(filteredRow).toContainText("第 4 次");
     await expect(filteredRow).toContainText("酒駕、無照");
 
-    const records = await request.get("/api/records?type=酒駕&violationCount=3%2B&location=忠孝&pageSize=10");
+    const records = await request.get(
+      "/api/records?type=酒駕&violationCount=3%2B&location=忠孝&pageSize=10",
+    );
     expect(records.ok()).toBeTruthy();
     expect(records.headers()["cache-control"]).toContain("no-store");
     const body = await records.json();
     expect(body.total).toBe(1);
-    expect(body.rows[0].name).toBe("陳小安");
+    expect(body.rows[0]).toEqual({
+      violation_count: 4,
+      violation_types_json: '["酒駕","無照"]',
+      count: 1,
+    });
 
     const csv = await request.get("/api/records/export.csv?type=酒駕");
     expect(csv.ok()).toBeTruthy();
     expect(csv.headers()["content-type"]).toContain("text/csv");
     expect(csv.headers()["cache-control"]).toContain("no-store");
     const csvBody = await csv.text();
-    expect(csvBody).toContain('"name","violation_date"');
-    expect(csvBody).toContain("王小明");
+    expect(csvBody).toContain('"violation_count","violation_types","count"');
+    expect(csvBody).not.toContain("王小明");
   });
 
   test("地圖資料以地點群組呈現，不以個人為單位", async ({ page, request }) => {
@@ -51,25 +66,33 @@ test.describe("核心業務流程", () => {
     expect(locations.ok()).toBeTruthy();
     expect(locations.headers()["cache-control"]).toContain("no-store");
     const body = await locations.json();
-    const zhongxiao = body.find((item: { location: string }) => item.location === "忠孝東路一段");
+    const zhongxiao = body.find(
+      (item: { location: string }) => item.location === "忠孝東路一段",
+    );
     expect(zhongxiao.count).toBe(2);
     expect(zhongxiao.types).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "酒駕", count: 2 }),
         expect.objectContaining({ type: "無照", count: 1 }),
-      ])
+      ]),
     );
 
     await page.goto("/");
     await page.getByTestId("map-tab").click();
     await expect(page.getByTestId("location-map")).toBeVisible();
-    await expect(page.getByTestId("map-legend")).toContainText("圓點代表地點群組");
+    await expect(page.getByTestId("map-legend")).toContainText(
+      "圓點代表地點群組",
+    );
     await expect(page.getByText("地點清單")).toBeVisible();
     await page.getByTestId("map-location-search").fill("忠孝");
-    await expect(page.getByRole("button", { name: /忠孝東路一段/ })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /忠孝東路一段/ }),
+    ).toBeVisible();
   });
 
-  test("匯入管理未驗證時不允許執行匯入，錯誤權杖登入會被拒絕", async ({ page }) => {
+  test("匯入管理未驗證時不允許執行匯入，錯誤權杖登入會被拒絕", async ({
+    page,
+  }) => {
     await page.goto("/admin");
     await expect(page.getByTestId("admin-page")).toBeVisible();
     await page.getByTestId("admin-token").fill("wrong-token");
@@ -86,7 +109,9 @@ test.describe("核心業務流程", () => {
     expect(logs.headers()["cache-control"]).toContain("no-store");
   });
 
-  test("管理端可讀取待檢查資料並可 reversibly hide record/source", async ({ request }) => {
+  test("管理端可讀取待檢查資料並可 reversibly hide record/source", async ({
+    request,
+  }) => {
     const unauthorized = await request.get("/api/admin/review");
     expect(unauthorized.status()).toBe(401);
 

@@ -2,14 +2,22 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
-from announcement_reviews import apply_withdrawals, load_reviews, withdrawn_or_superseded
+from announcement_reviews import (
+    apply_withdrawals,
+    checked_digest,
+    is_public_announcement_pdf,
+    is_retired,
+    load_reviews,
+    withdrawn_or_superseded,
+)
 from common import connect_db, now_ms
 from record_visibility import replacement_visibility
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED_PATH = ROOT / "data" / "seed" / "initial_announcements.json"
+SEED_PATH = Path(os.environ.get("PSD_SEED_PATH", str(ROOT / "data" / "seed" / "initial_announcements.json")))
 
 
 def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
@@ -20,8 +28,6 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
         conn.execute("BEGIN IMMEDIATE")
         already_seeded = if_empty and conn.execute("SELECT 1 FROM offender_records LIMIT 1").fetchone() is not None
         apply_withdrawals(conn, reviews)
-        if already_seeded and not replacements:
-            return 0
 
         sources = json.loads(SEED_PATH.read_text(encoding="utf-8"))["sources"]
         if not for_refresh:
@@ -32,11 +38,14 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
             url = source["pdfUrl"]
             digest = source["contentHash"]
             review = replacements.get(url)
-            if already_seeded and not review:
-                continue
+            approved = int(is_public_announcement_pdf(url))
+            if approved:
+                checked_digest(digest)
             if withdrawn_or_superseded(reviews, url, digest) and not (
                 for_refresh and review and review.previous_sha256 == digest
             ):
+                continue
+            if is_retired(conn, url, digest) and not (for_refresh and review and review.previous_sha256 == digest):
                 continue
             stale_sources = []
             if review and not for_refresh:
@@ -59,6 +68,15 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 existing = stale_sources[0]
             if existing:
                 if already_seeded and existing["content_hash"] == digest and not stale_sources:
+                    conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, existing["id"]))
+                    continue
+                if (
+                    if_empty
+                    and not review
+                    and existing["content_hash"] is not None
+                    and existing["content_hash"] != digest
+                ):
+                    # Never replace a different revision from a stale image without review.
                     continue
                 source_id = int(existing["id"])
                 conn.execute(
@@ -98,6 +116,7 @@ def seed_initial_data(if_empty: bool = False, for_refresh: bool = False) -> int:
                 )
                 source_id = int(cur.lastrowid)
 
+            conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (approved, source_id))
             records = source["records"]
             identities = [(record["sequenceNo"], record["name"], record["violationDate"]) for record in records]
             flags = replacement_visibility(conn, source_id, identities)
@@ -143,7 +162,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Seed bundled Taipei DOT announcement records.")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--if-empty", action="store_true", help="Seed an empty database and apply reviewed changes.")
-    modes.add_argument("--for-refresh", action="store_true", help="Load a temporary refresh database from the prior seed.")
+    modes.add_argument(
+        "--for-refresh", action="store_true", help="Load a temporary refresh database from the prior seed."
+    )
     args = parser.parse_args()
     count = seed_initial_data(if_empty=args.if_empty, for_refresh=args.for_refresh)
     print(f"Seeded {count} bundled records")

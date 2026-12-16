@@ -7,7 +7,14 @@ from pathlib import Path
 from sqlite3 import Connection
 
 from announcement_download import MAX_PDF_BYTES, PDF_HOSTS, fetch_announcement, read_bounded
-from announcement_reviews import load_reviews, withdrawn_or_superseded
+from announcement_reviews import (
+    apply_withdrawals,
+    is_public_announcement_pdf,
+    is_retired,
+    load_reviews,
+    withdrawn_or_superseded,
+)
+from crawl_sources import is_regular_repeat_offender_announcement
 from common import DATA_DIR, connect_db, content_hash, ensure_dirs, log_import, now_ms
 from pdf_parser import ParsedRecord, records_from_pdf
 from record_visibility import replacement_visibility
@@ -59,9 +66,13 @@ def ensure_source(conn: Connection, pdf_url: str, title: str, digest: str) -> in
     if matches:
         existing = matches[0]
         if len(matches) == 2:
-            if existing["content_hash"] is not None or existing["is_hidden"] or conn.execute(
-                "SELECT 1 FROM offender_records WHERE source_id = ? LIMIT 1", (existing["id"],)
-            ).fetchone():
+            if (
+                existing["content_hash"] is not None
+                or existing["is_hidden"]
+                or conn.execute(
+                    "SELECT 1 FROM offender_records WHERE source_id = ? LIMIT 1", (existing["id"],)
+                ).fetchone()
+            ):
                 raise ValueError("The same PDF is linked to two existing sources; review the duplicates first")
             conn.execute("DELETE FROM sources WHERE id = ?", (existing["id"],))
             existing = matches[1]
@@ -150,7 +161,37 @@ def import_pdf(
             raise ValueError("PDF contains no parsed records")
         with connect_db() as conn:
             conn.execute("BEGIN IMMEDIATE")
+            apply_withdrawals(conn, reviews)
+            if is_retired(conn, identity, digest):
+                raise ValueError("Retired content cannot be reimported")
+            prior = conn.execute(
+                "SELECT title, content_hash, parse_status, publication_approved FROM sources WHERE pdf_url = ?",
+                (identity,),
+            ).fetchone()
+            if prior and prior["publication_approved"] and prior["content_hash"] != digest and not review:
+                raise ValueError("Changed approved content requires a reviewed replacement")
+            approved = bool(
+                url
+                and is_public_announcement_pdf(url)
+                and (
+                    review
+                    or (
+                        prior
+                        and (
+                            prior["publication_approved"]
+                            or (
+                                prior["parse_status"] == "discovered"
+                                and is_regular_repeat_offender_announcement(prior["title"])
+                            )
+                        )
+                    )
+                )
+            )
             source_id = ensure_source(conn, identity, title, digest)
+            conn.execute(
+                "UPDATE sources SET publication_approved = MAX(publication_approved, ?) WHERE id = ?",
+                (int(approved), source_id),
+            )
             replace_records(conn, source_id, records)
     except Exception as exc:
         log_import(f"parse_error hash={digest} error={type(exc).__name__}")

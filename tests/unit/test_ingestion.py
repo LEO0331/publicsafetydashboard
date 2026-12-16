@@ -19,7 +19,14 @@ import export_geocode_cache
 from common import content_hash, normalize_space, parse_taiwan_date
 from crawl_sources import extract_pdf_links
 from geocode_locations import geocode, geocode_pending, is_rate_limited, normalized_query, pending_locations
-from pdf_parser import parse_alcohol_mg_per_l, parse_violation_count, parse_violation_types, records_from_rows, rows_from_table, rows_from_text
+from pdf_parser import (
+    parse_alcohol_mg_per_l,
+    parse_violation_count,
+    parse_violation_types,
+    records_from_rows,
+    rows_from_table,
+    rows_from_text,
+)
 
 
 @contextmanager
@@ -60,10 +67,14 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(links[0].published_date, parse_taiwan_date("115.05.23"))
 
     def test_crawl_stops_when_page_has_no_new_pdf_links(self):
-        html_with_pdf = '<a href="/Download.ashx?u=/a.pdf&n=115.05.23.pdf">115.05.23臺北市酒駕及拒測累犯公布名單.pdf</a>'
-        with unittest.mock.patch.object(crawl_sources, "fetch_html", side_effect=[html_with_pdf, html_with_pdf]), unittest.mock.patch.object(
-            crawl_sources, "upsert_sources", return_value=1
-        ) as upsert, unittest.mock.patch.object(crawl_sources.time, "sleep"):
+        html_with_pdf = (
+            '<a href="/Download.ashx?u=/a.pdf&n=115.05.23.pdf">115.05.23臺北市酒駕及拒測累犯公布名單.pdf</a>'
+        )
+        with (
+            unittest.mock.patch.object(crawl_sources, "fetch_html", side_effect=[html_with_pdf, html_with_pdf]),
+            unittest.mock.patch.object(crawl_sources, "upsert_sources", return_value=1) as upsert,
+            unittest.mock.patch.object(crawl_sources.time, "sleep"),
+        ):
             inserted = crawl_sources.crawl(page_size=20, delay_seconds=0, max_pages=5)
         self.assertEqual(inserted, 1)
         self.assertEqual(upsert.call_count, 1)
@@ -100,7 +111,9 @@ class IngestionTests(unittest.TestCase):
         self.assertEqual(rows[0]["違規條款"], "第35條第3 項")
 
     def test_text_fallback_detects_sequence_rows(self):
-        rows = rows_from_text("1 王小明 115.05.23 忠孝東路一段 酒駕第2次\n2 李小美 115.05.24 南京東路三段 拒測第3次以上")
+        rows = rows_from_text(
+            "1 王小明 115.05.23 忠孝東路一段 酒駕第2次\n2 李小美 115.05.24 南京東路三段 拒測第3次以上"
+        )
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[1]["序號"], "2")
 
@@ -148,7 +161,7 @@ class IngestionTests(unittest.TestCase):
             def __exit__(self, exc_type, exc, traceback):
                 return False
 
-            def read(self):
+            def read(self, _size=-1):
                 return self.payload
 
         def fake_urlopen(request, timeout):
@@ -172,9 +185,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (
@@ -199,17 +213,23 @@ class IngestionTests(unittest.TestCase):
             def connect_test_db():
                 return closing_test_db(db_path)
 
-            with unittest.mock.patch.object(geocode_locations, "connect_db", side_effect=connect_test_db), unittest.mock.patch.object(
-                geocode_locations, "geocode", return_value=(25.1, 121.6, 0.9, None)
-            ) as geocode_mock, unittest.mock.patch.object(geocode_locations, "now_ms", return_value=123), unittest.mock.patch.object(
-                geocode_locations.time, "sleep"
-            ), unittest.mock.patch.object(geocode_locations, "log_import"):
+            with (
+                unittest.mock.patch.object(geocode_locations, "connect_db", side_effect=connect_test_db),
+                unittest.mock.patch.object(
+                    geocode_locations, "geocode", return_value=(25.1, 121.6, 0.9, None)
+                ) as geocode_mock,
+                unittest.mock.patch.object(geocode_locations, "now_ms", return_value=123),
+                unittest.mock.patch.object(geocode_locations.time, "sleep"),
+                unittest.mock.patch.object(geocode_locations, "log_import"),
+            ):
                 self.assertEqual(pending_locations(), ["忠孝東路一段"])
                 self.assertEqual(geocode_pending(delay_seconds=0), 1)
 
             geocode_mock.assert_called_once_with("臺北市 忠孝東路一段")
             with closing(sqlite3.connect(db_path)) as verify:
-                rows = verify.execute("SELECT location_text, normalized_query, lat, lng FROM geocoded_locations ORDER BY location_text").fetchall()
+                rows = verify.execute(
+                    "SELECT location_text, normalized_query, lat, lng FROM geocoded_locations ORDER BY location_text"
+                ).fetchall()
             self.assertEqual(len(rows), 2)
             self.assertEqual(rows[0][0], "南京東路三段")
             self.assertEqual(rows[1][0], "忠孝東路一段")
@@ -221,9 +241,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (
@@ -260,9 +281,10 @@ class IngestionTests(unittest.TestCase):
             conn.row_factory = sqlite3.Row
             conn.executescript(
                 """
-                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0);
+                CREATE TABLE sources (id INTEGER PRIMARY KEY, is_hidden INTEGER DEFAULT 0, publication_approved INTEGER DEFAULT 1, parse_status TEXT DEFAULT 'parsed');
                 INSERT INTO sources (id) VALUES (1);
                 CREATE TABLE offender_records (
+                    needs_review INTEGER DEFAULT 0, parser_confidence REAL DEFAULT 1,
                   location_text TEXT, source_id INTEGER DEFAULT 1, is_hidden INTEGER DEFAULT 0
                 );
                 CREATE TABLE geocoded_locations (
@@ -285,11 +307,15 @@ class IngestionTests(unittest.TestCase):
             def connect_test_db():
                 return closing_test_db(db_path)
 
-            with unittest.mock.patch.object(geocode_locations, "connect_db", side_effect=connect_test_db), unittest.mock.patch.object(
-                geocode_locations, "geocode", return_value=(None, None, None, "HTTP Error 429: Too many requests")
-            ) as geocode_mock, unittest.mock.patch.object(geocode_locations, "now_ms", return_value=456), unittest.mock.patch.object(
-                geocode_locations.time, "sleep"
-            ) as sleep_mock, unittest.mock.patch.object(geocode_locations, "log_import"):
+            with (
+                unittest.mock.patch.object(geocode_locations, "connect_db", side_effect=connect_test_db),
+                unittest.mock.patch.object(
+                    geocode_locations, "geocode", return_value=(None, None, None, "HTTP Error 429: Too many requests")
+                ) as geocode_mock,
+                unittest.mock.patch.object(geocode_locations, "now_ms", return_value=456),
+                unittest.mock.patch.object(geocode_locations.time, "sleep") as sleep_mock,
+                unittest.mock.patch.object(geocode_locations, "log_import"),
+            ):
                 self.assertEqual(geocode_pending(delay_seconds=0), 1)
 
             geocode_mock.assert_called_once()
@@ -312,7 +338,9 @@ class IngestionTests(unittest.TestCase):
         initial_seed["sources"].append(source)
         for index in range(7):
             location = dict(geocode_seed["locations"][0])
-            location.update(locationText=f"Monthly test location {index}", normalizedQuery=f"Monthly test query {index}")
+            location.update(
+                locationText=f"Monthly test location {index}", normalizedQuery=f"Monthly test query {index}"
+            )
             geocode_seed["locations"].append(location)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -344,8 +372,9 @@ class IngestionTests(unittest.TestCase):
             def connect_test_db():
                 return closing_test_db(db_path)
 
-            with unittest.mock.patch.object(seed_initial_data, "connect_db", side_effect=connect_test_db), unittest.mock.patch.object(
-                seed_initial_data, "SEED_PATH", initial_path
+            with (
+                unittest.mock.patch.object(seed_initial_data, "connect_db", side_effect=connect_test_db),
+                unittest.mock.patch.object(seed_initial_data, "SEED_PATH", initial_path),
             ):
                 self.assertEqual(seed_initial_data.seed_initial_data(), expected_records)
                 self.assertEqual(seed_initial_data.seed_initial_data(if_empty=True), 0)
@@ -360,7 +389,9 @@ class IngestionTests(unittest.TestCase):
                 record_count = verify.execute("SELECT COUNT(*) FROM offender_records").fetchone()[0]
                 geocode_count = verify.execute("SELECT COUNT(*) FROM geocoded_locations").fetchone()[0]
                 photo_count = verify.execute("SELECT COUNT(*) FROM offender_records WHERE has_photo = 1").fetchone()[0]
-                needs_review_count = verify.execute("SELECT COUNT(*) FROM offender_records WHERE needs_review = 1").fetchone()[0]
+                needs_review_count = verify.execute(
+                    "SELECT COUNT(*) FROM offender_records WHERE needs_review = 1"
+                ).fetchone()[0]
             self.assertEqual(source_count, len(initial_seed["sources"]))
             self.assertEqual(record_count, expected_records)
             self.assertEqual(geocode_count, expected_locations)
@@ -371,9 +402,7 @@ class IngestionTests(unittest.TestCase):
         initial_seed = json.loads((ROOT / "data" / "seed" / "initial_announcements.json").read_text(encoding="utf-8"))
         geocode_seed = json.loads((ROOT / "data" / "seed" / "geocoded_locations.json").read_text(encoding="utf-8"))
         record_locations = {
-            record["locationText"]
-            for source in initial_seed["sources"]
-            for record in source["records"]
+            record["locationText"] for source in initial_seed["sources"] for record in source["records"]
         }
         geocoded_locations = {location["locationText"] for location in geocode_seed["locations"]}
         self.assertTrue(geocoded_locations)
@@ -384,7 +413,11 @@ class IngestionTests(unittest.TestCase):
         )
         self.assertTrue(geocoded_locations.issubset(record_locations))
         self.assertTrue(all(location["geocodeProvider"] == "nominatim" for location in geocode_seed["locations"]))
-        mapped = [location for location in geocode_seed["locations"] if location["lat"] is not None and location["lng"] is not None]
+        mapped = [
+            location
+            for location in geocode_seed["locations"]
+            if location["lat"] is not None and location["lng"] is not None
+        ]
         unresolved = [location for location in geocode_seed["locations"] if location.get("error") == "not_found"]
         self.assertTrue(mapped)
         self.assertTrue(all(not location.get("error") for location in mapped))
@@ -435,8 +468,9 @@ class IngestionTests(unittest.TestCase):
             def connect_target_db():
                 return closing_test_db(target_db)
 
-            with unittest.mock.patch.object(export_geocode_cache, "connect_db", side_effect=connect_source_db), unittest.mock.patch.object(
-                export_geocode_cache, "now_ms", return_value=999
+            with (
+                unittest.mock.patch.object(export_geocode_cache, "connect_db", side_effect=connect_source_db),
+                unittest.mock.patch.object(export_geocode_cache, "now_ms", return_value=999),
             ):
                 self.assertEqual(export_geocode_cache.export_geocode_cache(export_path), 1)
 
@@ -444,7 +478,9 @@ class IngestionTests(unittest.TestCase):
                 self.assertEqual(seed_geocode_cache.seed_geocode_cache(export_path), 1)
 
             with closing(sqlite3.connect(target_db)) as verify:
-                rows = verify.execute("SELECT location_text, normalized_query, lat, lng, error FROM geocoded_locations").fetchall()
+                rows = verify.execute(
+                    "SELECT location_text, normalized_query, lat, lng, error FROM geocoded_locations"
+                ).fetchall()
             self.assertEqual(rows, [("中央北路三段", "臺北市 中央北路三段", 25.13, 121.49, None)])
 
 

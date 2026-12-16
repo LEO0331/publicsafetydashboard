@@ -93,7 +93,9 @@ def rows_from_text(text: str) -> list[dict[str, str]]:
     for pos, start in enumerate(starts):
         end = starts[pos + 1] if pos + 1 < len(starts) else len(lines)
         chunk = " ".join(lines[start:end])
-        match = re.match(r"^(?P<seq>\d+)\s+(?P<name>\S+)\s+(?P<date>\d{2,4}[./-]\d{1,2}[./-]\d{1,2})\s+(?P<rest>.+)$", chunk)
+        match = re.match(
+            r"^(?P<seq>\d+)\s+(?P<name>\S+)\s+(?P<date>\d{2,4}[./-]\d{1,2}[./-]\d{1,2})\s+(?P<rest>.+)$", chunk
+        )
         if not match:
             rows.append({"序號": chunk.split(" ", 1)[0], "違規事實": chunk})
             continue
@@ -125,7 +127,9 @@ def rows_from_table(table: list[list[str | None]]) -> list[dict[str, str]]:
         (
             index
             for index, raw in enumerate(table)
-            if {"序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"}.issubset({normalize_space(cell) for cell in raw})
+            if {"序號", "姓名", "違規日", "違規條款", "違規地點", "違規事實"}.issubset(
+                {normalize_space(cell) for cell in raw}
+            )
         ),
         None,
     )
@@ -146,15 +150,12 @@ def records_from_pdf(path: str) -> list[ParsedRecord]:
     except ImportError as exc:
         raise RuntimeError("pdfplumber is required for PDF parsing. Install requirements.txt.") from exc
 
-    table_rows: list[dict[str, str]] = []
-    text_pages: list[str] = []
+    rows: list[dict[str, str]] = []
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
-            text_pages.append(page.extract_text() or "")
+            page_rows: list[dict[str, str]] = []
             for table in page.extract_tables() or []:
-                if not table:
-                    continue
-                table_rows.extend(rows_from_table(table))
-    if table_rows:
-        return records_from_rows(table_rows)
-    return records_from_rows(rows_from_text("\n".join(text_pages)))
+                if table:
+                    page_rows.extend(rows_from_table(table))
+            rows.extend(page_rows or rows_from_text(page.extract_text() or ""))
+    return records_from_rows(rows)

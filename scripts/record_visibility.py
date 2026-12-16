@@ -12,13 +12,9 @@ def normalized_sequence(sequence: str | int | None) -> str:
     return normalize_space(str(sequence)) if sequence is not None else ""
 
 
-def replacement_visibility(
-    conn: sqlite3.Connection, source_id: int, identities: Iterable[RecordIdentity]
-) -> list[int]:
+def replacement_visibility(conn: sqlite3.Connection, source_id: int, identities: Iterable[RecordIdentity]) -> list[int]:
     """Carry forward source-scoped hides and stop if a hidden occurrence cannot be identified."""
-    replacements = [
-        (normalized_sequence(seq), normalize_space(name), date) for seq, name, date in identities
-    ]
+    replacements = [(normalized_sequence(seq), normalize_space(name), date) for seq, name, date in identities]
     flags = [0] * len(replacements)
     hidden = conn.execute(
         "SELECT sequence_no, name, violation_date FROM offender_records WHERE source_id = ? AND is_hidden = 1",
@@ -31,7 +27,8 @@ def replacement_visibility(
             index
             for index, (new_seq, new_name, new_date) in enumerate(replacements)
             if (
-                name and name == new_name
+                name
+                and name == new_name
                 and ((sequence and sequence == new_seq) or (old_date is not None and old_date == new_date))
             )
             or (sequence and sequence == new_seq and not name and old_date == new_date)

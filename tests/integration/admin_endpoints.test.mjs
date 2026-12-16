@@ -5,7 +5,13 @@ import test from "node:test";
 // A separate process loads the real Route Handlers and gives the shared limiter a
 // controllable clock without changing production code or other integration tests.
 test("real auth handlers bound login bodies, recover rate limits, revoke cookies and redact events", () => {
-  const result = spawnSync(process.execPath, ["--require", "tsx/cjs", "-e", String.raw`
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--require",
+      "tsx/cjs",
+      "-e",
+      String.raw`
     const assert = require("node:assert/strict");
     let now = Date.parse("2026-11-27T00:00:00Z");
     Date.now = () => now;
@@ -65,6 +71,13 @@ test("real auth handlers bound login bodies, recover rate limits, revoke cookies
       for(const action of ["auth_login_failed","auth_login_limited","auth_login","auth_logout","auth_session_invalid"]) assert.ok(events.some(event=>event.includes('"action":"'+action+'"')),action);
       process.stdout.write=write;
     })().catch(error=>{process.stdout.write=write;console.error(error);process.exitCode=1;});
-  `], { encoding: "utf8", timeout: 20000 });
-  assert.equal(result.status, 0, result.stderr || result.stdout || String(result.error));
+  `,
+    ],
+    { encoding: "utf8", timeout: 20000 },
+  );
+  assert.equal(
+    result.status,
+    0,
+    result.stderr || result.stdout || String(result.error),
+  );
 });

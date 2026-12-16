@@ -47,23 +47,24 @@ class MonthlyRefreshTests(unittest.TestCase):
             def fake_import(url, file_path, title):
                 with connect_test_db() as conn:
                     conn.execute(
-                        "UPDATE sources SET parse_status='parsed', content_hash='digest' WHERE pdf_url=?",
+                        "UPDATE sources SET parse_status='parsed', content_hash='dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd', publication_approved=1 WHERE pdf_url=?",
                         (url,),
                     )
                     conn.execute(
-                        "INSERT INTO offender_records(source_id, location_text, fact_text) "
-                        "SELECT id, '忠孝東路', 'public fact' FROM sources WHERE pdf_url=?",
+                        "INSERT INTO offender_records(source_id, location_text, fact_text, needs_review, parser_confidence) "
+                        "SELECT id, '忠孝東路', 'public fact', 0, 1 FROM sources WHERE pdf_url=?",
                         (url,),
                     )
                 return 1
 
-            with patch.object(refresh_monthly, "connect_db", side_effect=connect_test_db), patch.object(
-                refresh_monthly, "crawl", side_effect=fake_crawl
-            ), patch.object(refresh_monthly, "import_pdf", side_effect=fake_import), patch.object(
-                refresh_monthly, "export_initial_seed", return_value=(1, 1)
-            ) as seed_export, patch.object(
-                refresh_monthly, "geocode_pending_summary", side_effect=TimeoutError("provider timeout")
-            ), patch.object(refresh_monthly, "export_geocode_cache"):
+            with (
+                patch.object(refresh_monthly, "connect_db", side_effect=connect_test_db),
+                patch.object(refresh_monthly, "crawl", side_effect=fake_crawl),
+                patch.object(refresh_monthly, "import_pdf", side_effect=fake_import),
+                patch.object(refresh_monthly, "export_initial_seed", return_value=(1, 1)) as seed_export,
+                patch.object(refresh_monthly, "geocode_pending_summary", side_effect=TimeoutError("provider timeout")),
+                patch.object(refresh_monthly, "export_geocode_cache"),
+            ):
                 result = refresh_monthly.refresh_monthly(geocode_delay=0)
 
             seed_export.assert_called_once()
@@ -72,7 +73,7 @@ class MonthlyRefreshTests(unittest.TestCase):
             self.assertEqual(result["total_records"], 1)
             self.assertEqual(result["new_unique_locations"], 1)
             self.assertEqual(result["unmapped_locations"], 1)
-            self.assertIn("provider timeout", result["geocode_error"])
+            self.assertEqual(result["geocode_error"], "TimeoutError")
         finally:
             db_path.unlink(missing_ok=True)
 

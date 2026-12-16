@@ -22,7 +22,8 @@ html {
 body {
   min-height: 100vh;
   background:
-    linear-gradient(90deg, rgba(40, 90, 77, 0.07) 1px, transparent 1px) 0 0 / 42px 42px,
+    linear-gradient(90deg, rgba(40, 90, 77, 0.07) 1px, transparent 1px) 0 0 /
+      42px 42px,
     linear-gradient(180deg, rgba(166, 61, 47, 0.04), transparent 42vh),
     var(--paper);
   color: var(--ink);
@@ -40,14 +41,22 @@ body {
 .ledger-panel {
   border: 1px solid var(--line);
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(255, 252, 245, 0.94)),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.82),
+      rgba(255, 252, 245, 0.94)
+    ),
     var(--field);
   box-shadow: 0 12px 30px rgba(23, 33, 31, 0.08);
 }
 
 .notice-rail {
-  background:
-    linear-gradient(180deg, var(--civic-green), #18362f 62%, var(--signal-red));
+  background: linear-gradient(
+    180deg,
+    var(--civic-green),
+    #18362f 62%,
+    var(--signal-red)
+  );
 }
 
 .stamp {

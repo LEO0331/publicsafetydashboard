@@ -21,7 +21,7 @@ Traditional Chinese README:
 - Shows total records, imported announcements, repeat-count distribution, violation-type distribution, and frequent locations.
 - Shows data freshness and parser rows needing review.
 - Supports filters for violation type, repeat count, date range, and location keyword.
-- Exports filtered public table data as CSV.
+- Exports filtered repeat-count/type aggregate groups as CSV.
 - Provides a bilingual Traditional Chinese / English frontend.
 - Shows a map by grouped location, not by individual person.
 - Uses cached geocoding only; the dashboard never geocodes on page load.
@@ -37,13 +37,13 @@ This project intentionally avoids turning public records into a people-search pr
 - Photos are not displayed by default.
 - Geocoding sends only location text, never names or violation facts.
 - Map points are grouped by location.
-- Public record values are preserved as published and are not translated or modified.
+- Public table and CSV expose grouped counts, not personal names, precise dates, raw facts or individual citations. Review-required rows and unapproved sources are quarantined.
 
 ## Quick Start
 
 ```bash
-npm install
-python3 -m pip install -r requirements.txt
+npm ci
+python3 -m pip install --require-hashes -r requirements-dev.txt
 npm run db:migrate
 npm run seed:initial
 npm run dev
@@ -116,7 +116,7 @@ git push
 
 Render startup imports that cache automatically through `scripts/seed_geocode_cache.py`, avoiding Nominatim calls from Render shared IPs for the bundled starter map.
 
-The monthly GitHub Actions refresh restores both committed seeds in a temporary database, imports only new eligible PDFs, and updates the announcement seed before attempting a bounded map cache update. Map lookup failures do not hold back valid announcement records. See [operations](docs/operations.md) for the schedule and configuration.
+The monthly GitHub Actions refresh validates a temporary candidate without publishing raw records or pushing main. Private seed storage and a reviewed minimized update are required; map failures do not hold back valid announcement parsing. See [operations](docs/operations.md) for the schedule and configuration.
 
 ## Tech Stack
 
@@ -191,3 +191,7 @@ Render free works for demos, but SQLite data and uploaded files can reset after 
 ### Optional API security observability
 
 The existing admin page includes a privacy-preserving Security & Operations panel. Set `ENABLE_API_OBSERVABILITY=true` on the service and redeploy to enable aggregate-only route, latency, export and authentication metrics; it is disabled by default. Resource guards remain active independently. See [operations](docs/operations.md#privacy-preserving-api-observability-f16).
+
+## Publication governance and verified release
+
+See [publication policy](docs/publication-policy.md) and [assurance roadmap](docs/assurance-roadmap.md). Container release excludes the identifiable seed and requires a private PSD_SEED_PATH mount and a persistent writable SQLite volume. Do not deploy the proposed release before configuring those owner-controlled resources. Review historical Git objects and data retention separately. The unified gate includes static, behavioral, formal and container validation. Mutation testing is measured separately until a reviewed baseline establishes a blocking threshold.
