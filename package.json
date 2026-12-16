@@ -19,11 +19,11 @@
     "lighthouse:ci": "node e2e/fixtures/seed-e2e-db.mjs && npm run build && node scripts/run-lhci.mjs",
     "format:check": "prettier --check src app e2e tests/integration scripts/*.mjs contracts .github/workflows",
     "format": "prettier --write src app e2e tests/integration scripts/*.mjs contracts .github/workflows",
-    "check:architecture": "node scripts/check-architecture.mjs",
+    "check:architecture": "node scripts/check-architecture.mjs && depcruise --config .dependency-cruiser.cjs src app",
     "check:unused": "knip --config knip.json",
     "test:mutation": "stryker run",
     "security:check": "npm audit --audit-level=moderate",
-    "test:fast": "npm run typecheck && npm run lint && npm run check:architecture",
+    "test:fast": "npm run typecheck && npm run lint && node scripts/check-architecture.mjs",
     "test:properties": "tsx --test tests/verification/*.test.mjs"
   },
   "dependencies": {

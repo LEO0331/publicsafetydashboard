@@ -10,6 +10,8 @@ const result = spawnSync(
     "--test-coverage-include=.tmp-test/*.js",
     "--test-coverage-include=app/api/**/*.ts",
     "--test-coverage-lines=80",
+    "--test-coverage-branches=80",
+    "--test-coverage-functions=80",
     "--test",
     ...files,
   ],

@@ -1,5 +1,5 @@
 {
-  "name": "Require verified PublicSafetyDashboard changes",
+  "name": "Require PublicSafetyDashboard quality gate",
   "target": "branch",
   "enforcement": "active",
   "conditions": {
@@ -34,13 +34,7 @@
         "strict_required_status_checks_policy": true,
         "required_status_checks": [
           {
-            "context": "verify"
-          },
-          {
-            "context": "formal"
-          },
-          {
-            "context": "assurance"
+            "context": "required-quality"
           }
         ]
       }

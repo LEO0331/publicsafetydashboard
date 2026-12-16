@@ -50,3 +50,9 @@ This repository builds an educational dashboard from Taipei City Government publ
 ## Verification
 - Run `./init.sh` before final completion claims.
 - If a command is unavailable (tooling not scaffolded yet), capture that as a gap in `progress.md` and continue with next valid checks.
+
+## Publication assurance (PSD backlog)
+- No individual-level public API rows or CSV. Use aggregate DTO contracts and synthetic fixtures; never emit raw seeds into logs or CI artifacts.
+- Unverified and review-required rows remain quarantined. Never bypass approval, tombstones or source/record visibility predicates.
+- Do not directly commit scheduled data changes to main. Private ingestion and reviewed minimized publication require owner approval. No deployment without private seed mount, persistent storage and successful required-quality.
+- Run npm run test:fast before edits and npm run test:coverage, npm run test:properties, npm run format:check, Python static checks, E2E, formal and container CI before completion. Never mark an unverified lane as passed.
