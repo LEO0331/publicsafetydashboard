@@ -156,7 +156,7 @@ def import_pdf(
                 raise ValueError("Changed approved content requires a reviewed replacement")
             approved = bool(url and is_public_announcement_pdf(url) and (review or (prior and (prior["publication_approved"] or (prior["parse_status"] == "discovered" and is_regular_repeat_offender_announcement(prior["title"]))))))
             source_id = ensure_source(conn, identity, title, digest)
-            conn.execute("UPDATE sources SET publication_approved = ? WHERE id = ?", (int(approved), source_id))
+            conn.execute("UPDATE sources SET publication_approved = MAX(publication_approved, ?) WHERE id = ?", (int(approved), source_id))
             replace_records(conn, source_id, records)
     except Exception as exc:
         log_import(f"parse_error hash={digest} error={type(exc).__name__}")

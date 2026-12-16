@@ -1,4 +1,4 @@
-import { isOfficialAnnouncementUrl } from "../server/announcement-import";
+import { isOfficialAnnouncementUrl } from "./announcement-import";
 
 export const violationTypes = ["酒駕", "毒駕/藥駕", "拒測", "無照"] as const;
 export type ViolationType = (typeof violationTypes)[number];

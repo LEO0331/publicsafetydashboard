@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from common import ROOT, connect_db, now_ms
+from publication_contract import valid_coordinates
 
 DEFAULT_SEED_PATH = ROOT / "data" / "seed" / "geocoded_locations.json"
 
@@ -30,7 +31,7 @@ def seed_geocode_cache(seed_path: Path = DEFAULT_SEED_PATH) -> int:
             lat = item.get("lat")
             lng = item.get("lng")
             error = item.get("error")
-            if (lat is None or lng is None) and error != "not_found":
+            if not (valid_coordinates(lat, lng) or (lat is None and lng is None and error == "not_found")):
                 continue
             conn.execute(
                 """

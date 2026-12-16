@@ -146,15 +146,12 @@ def records_from_pdf(path: str) -> list[ParsedRecord]:
     except ImportError as exc:
         raise RuntimeError("pdfplumber is required for PDF parsing. Install requirements.txt.") from exc
 
-    table_rows: list[dict[str, str]] = []
-    text_pages: list[str] = []
+    rows: list[dict[str, str]] = []
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
-            text_pages.append(page.extract_text() or "")
+            page_rows: list[dict[str, str]] = []
             for table in page.extract_tables() or []:
-                if not table:
-                    continue
-                table_rows.extend(rows_from_table(table))
-    if table_rows:
-        return records_from_rows(table_rows)
-    return records_from_rows(rows_from_text("\n".join(text_pages)))
+                if table:
+                    page_rows.extend(rows_from_table(table))
+            rows.extend(page_rows or rows_from_text(page.extract_text() or ""))
+    return records_from_rows(rows)

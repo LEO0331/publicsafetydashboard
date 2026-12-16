@@ -9,6 +9,6 @@ export const POST = observe("import_geocode", async (request) => {
   const args = ["scripts/geocode_locations.py"];
   args.push("--limit", String(Math.trunc(boundedNumber(body.limit, 5, 1, 25))));
   args.push("--delay", String(boundedNumber(body.delay, 16, 16, 60)));
-  const result = await runPythonScript(args);
+  const result = await runPythonScript(args, 2_400_000);
   return jsonNoStore(result);
 }, { admin: true, maintenance: true });

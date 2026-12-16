@@ -50,7 +50,11 @@ def is_public_announcement_pdf(url: str) -> bool:
             if not re.fullmatch(r"[A-Za-z0-9+/]+={0,2}", value):
                 return False
             padded = value + "=" * (-len(value) % 4)
-            if not base64.b64decode(padded, validate=True).decode("utf-8").lower().endswith(".pdf"):
+            decoded = base64.b64decode(padded, validate=True)
+            encoded = base64.b64encode(decoded).decode("ascii")
+            if encoded.rstrip("=") != value.rstrip("=") or ("=" in value and encoded != value):
+                return False
+            if not decoded.decode("utf-8").lower().endswith(".pdf"):
                 return False
         return True
     except ValueError:

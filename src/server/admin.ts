@@ -21,10 +21,11 @@ export function assertAdmin(request: Request) {
   return null;
 }
 
-export async function runPythonScript(args: string[]) {
+export async function runPythonScript(args: string[], timeout = 120_000) {
   const { stdout, stderr } = await execFileAsync("python3", args, {
     cwd: process.cwd(),
-    timeout: 120_000,
+    timeout,
+    maxBuffer: 1024 * 1024,
   });
   return { stdout, stderr };
 }

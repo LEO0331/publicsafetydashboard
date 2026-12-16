@@ -1,5 +1,5 @@
 import { MAX_EXPORT_ROWS } from "./export-limits";
-import { PUBLIC_RECORD, PUBLIC_SOURCE, normalizeLocation, validTypes } from "../domain/publication";
+import { PUBLIC_RECORD, PUBLIC_SOURCE, normalizeLocation, validTypes } from "./publication";
 import { sqlite } from "./sqlite";
 
 export type RecordFilters = {
@@ -186,9 +186,7 @@ export function getLocations() {
       SELECT
         r.location_text,
         COUNT(*) AS count,
-        MIN(r.violation_date) AS dateMin,
-        MAX(r.violation_date) AS dateMax,
-        GROUP_CONCAT(COALESCE(r.violation_types_json, '[]'), char(10)) AS violationTypesJson
+        GROUP_CONCAT(json(r.violation_types_json), char(10)) AS violationTypesJson
       FROM offender_records r
       JOIN sources s ON s.id = r.source_id
       WHERE ${PUBLIC_RECORD} AND r.location_text IS NOT NULL AND TRIM(r.location_text) != ''
@@ -200,8 +198,6 @@ export function getLocations() {
     .all() as {
     location_text: string;
     count: number;
-    dateMin: number | null;
-    dateMax: number | null;
     violationTypesJson: string | null;
   }[];
   return rows.map((row) => {

@@ -9,6 +9,7 @@ import urllib.request
 from collections.abc import Iterable
 
 from common import USER_AGENT, connect_db, log_import, normalize_space, now_ms
+from publication_contract import valid_coordinates
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
 DEFAULT_PROVIDER_URL = os.environ.get("GEOCODE_PROVIDER_URL", NOMINATIM_URL)
@@ -31,11 +32,19 @@ def geocode(query: str, provider_url: str = DEFAULT_PROVIDER_URL) -> tuple[float
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
     )
     with urllib.request.urlopen(req, timeout=30) as res:
-        data = json.loads(res.read().decode("utf-8"))
+        raw = res.read(1024 * 1024 + 1)
+        if len(raw) > 1024 * 1024:
+            raise ValueError("Geocoder response exceeds limit")
+        data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("Invalid geocoder response")
     if not data:
         return None, None, None, "not_found"
     item = data[0]
-    return float(item["lat"]), float(item["lon"]), float(item.get("importance") or 0), None
+    lat, lng = float(item["lat"]), float(item["lon"])
+    if not valid_coordinates(lat, lng):
+        raise ValueError("Invalid provider coordinates")
+    return lat, lng, float(item.get("importance") or 0), None
 
 
 def _location_work(candidate_locations: Iterable[str] | None = None,
@@ -135,7 +144,7 @@ def geocode_pending_summary(limit: int | None = DEFAULT_BATCH_LIMIT,
         else:
             summary["deferred"] += 1
             _cache_result(location, query, None, None, None, error or "transient_error")
-        log_import(f"geocoded location={location} query={query} error={error or ''}")
+        log_import("geocode_result status=" + ("resolved" if lat is not None and lng is not None else "not_found" if error == "not_found" else "deferred"))
         summary["remaining"] -= 1
         if is_rate_limited(error):
             summary["rate_limited"] = True

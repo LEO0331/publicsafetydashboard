@@ -1,5 +1,5 @@
 import Database from "better-sqlite3";
-import { isDigest, isPublicPdfUrl, validTypes } from "../domain/publication";
+import { isDigest, isPublicPdfUrl, validTypes } from "./publication";
 
 const dbPath = process.env.SQLITE_PATH ?? "./drizzle/dev.db";
 
