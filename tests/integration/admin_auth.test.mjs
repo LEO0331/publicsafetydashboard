@@ -35,13 +35,45 @@ test("admin auth accepts shared cookie sessions across routes and rejects unsafe
   const login = adminSessions().login("test-secret");
   assert.equal(login.status, 200);
   const headers = { cookie: "__Host-admin-session=" + login.identifier };
-  for (const path of ["/api/admin/review", "/api/import/logs", "/api/admin/security?format=jsonl"]) {
-    assert.equal(assertAdmin(new Request("https://example.test" + path, { headers })), null);
+  for (const path of [
+    "/api/admin/review",
+    "/api/import/logs",
+    "/api/admin/security?format=jsonl",
+  ]) {
+    assert.equal(
+      assertAdmin(new Request("https://example.test" + path, { headers })),
+      null,
+    );
   }
-  assert.equal(assertAdmin(new Request("https://example.test/api/admin/hide", {method:"POST", headers})).status, 403);
-  assert.equal(assertAdmin(new Request("https://example.test/api/admin/hide", {method:"POST", headers:{...headers, origin:"https://example.test", "x-admin-csrf":"1"}})), null);
+  assert.equal(
+    assertAdmin(
+      new Request("https://example.test/api/admin/hide", {
+        method: "POST",
+        headers,
+      }),
+    ).status,
+    403,
+  );
+  assert.equal(
+    assertAdmin(
+      new Request("https://example.test/api/admin/hide", {
+        method: "POST",
+        headers: {
+          ...headers,
+          origin: "https://example.test",
+          "x-admin-csrf": "1",
+        },
+      }),
+    ),
+    null,
+  );
   adminSessions().logout(login.identifier);
-  assert.equal(assertAdmin(new Request("https://example.test/api/admin/review", { headers })).status,401);
+  assert.equal(
+    assertAdmin(
+      new Request("https://example.test/api/admin/review", { headers }),
+    ).status,
+    401,
+  );
 });
 
 test("bounded number helper clamps admin maintenance inputs", () => {

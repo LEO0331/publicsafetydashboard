@@ -4,12 +4,7 @@
   "title": "Public aggregate API v1",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "rows",
-    "total",
-    "page",
-    "pageSize"
-  ],
+  "required": ["rows", "total", "page", "pageSize"],
   "properties": {
     "rows": {
       "type": "array",
@@ -17,17 +12,10 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "violation_count",
-          "violation_types_json",
-          "count"
-        ],
+        "required": ["violation_count", "violation_types_json", "count"],
         "properties": {
           "violation_count": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0
           },
           "violation_types_json": {

@@ -7,12 +7,17 @@ function csvCell(value: unknown) {
   return '"' + safe.replaceAll('"', '""') + '"';
 }
 export const MAX_EXPORT_BYTES = 8 * 1024 * 1024;
-export function buildCsv(rows: ReturnType<typeof getExportRecords>, maxBytes = MAX_EXPORT_BYTES) {
+export function buildCsv(
+  rows: ReturnType<typeof getExportRecords>,
+  maxBytes = MAX_EXPORT_BYTES,
+) {
   if (rows.length > MAX_EXPORT_ROWS) return null;
   const lines = [headers.map(csvCell).join(",")];
   let bytes = Buffer.byteLength(lines[0]) + 4;
   for (const row of rows) {
-    const line = [row.violation_count, row.violation_types_json, row.count].map(csvCell).join(",");
+    const line = [row.violation_count, row.violation_types_json, row.count]
+      .map(csvCell)
+      .join(",");
     bytes += Buffer.byteLength(line) + 1;
     if (bytes > maxBytes) return null;
     lines.push(line);

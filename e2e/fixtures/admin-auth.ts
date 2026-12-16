@@ -5,7 +5,8 @@ export const csrfHeaders = { origin: adminOrigin, "x-admin-csrf": "1" };
 
 export async function loginApi(request: APIRequestContext) {
   const response = await request.post("/api/admin/auth/login", {
-    headers: csrfHeaders, data: { token: "e2e-secret" },
+    headers: csrfHeaders,
+    data: { token: "e2e-secret" },
   });
   expect(response.status()).toBe(200);
   return response;

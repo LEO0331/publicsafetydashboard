@@ -6,14 +6,24 @@ test.describe("互動式 QA 檢查", () => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.goto("/");
     await expect(page.getByTestId("dashboard-page")).toBeVisible();
-    await expect(page.getByRole("heading", { name: "臺北市酒駕／毒駕／拒測累犯教育儀表板" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", {
+        name: "臺北市酒駕／毒駕／拒測累犯教育儀表板",
+      }),
+    ).toBeVisible();
     await expect(page.getByTestId("total-records")).toHaveText("2");
     await expect(page.getByTestId("filter-violation-count")).toBeVisible();
 
     const fit = await page.evaluate(() => ({
-      canScrollX: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-      heroBottom: document.querySelector("header")?.getBoundingClientRect().bottom ?? 0,
-      filtersTop: document.querySelector("[data-testid='filter-violation-count']")?.getBoundingClientRect().top ?? 0,
+      canScrollX:
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+      heroBottom:
+        document.querySelector("header")?.getBoundingClientRect().bottom ?? 0,
+      filtersTop:
+        document
+          .querySelector("[data-testid='filter-violation-count']")
+          ?.getBoundingClientRect().top ?? 0,
       viewportHeight: window.innerHeight,
     }));
     expect(fit.canScrollX).toBe(false);
@@ -31,7 +41,11 @@ test.describe("互動式 QA 檢查", () => {
     await page.getByTestId("apply-filters").click();
 
     await expect(page.getByText("尚無符合條件的公告資料")).toBeVisible();
-    const canScrollX = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    const canScrollX = await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    );
     expect(canScrollX).toBe(false);
   });
 
@@ -39,8 +53,12 @@ test.describe("互動式 QA 檢查", () => {
     await page.goto("/");
 
     await page.getByTestId("language-en").click();
-    await expect(page.getByRole("heading", { name: /Taipei Repeat DUI/ })).toBeVisible();
-    await expect(page.getByTestId("visible-record-count")).toHaveText("Showing 2 of 2 groups, page 1 of 1");
+    await expect(
+      page.getByRole("heading", { name: /Taipei Repeat DUI/ }),
+    ).toBeVisible();
+    await expect(page.getByTestId("visible-record-count")).toHaveText(
+      "Showing 2 of 2 groups, page 1 of 1",
+    );
     await expect(page.getByTestId("records-prev-page")).toBeDisabled();
     await expect(page.getByTestId("records-next-page")).toBeDisabled();
     await expect(page.getByTestId("records-page-jump-input")).toBeDisabled();
@@ -48,12 +66,16 @@ test.describe("互動式 QA 檢查", () => {
     await expect(page.getByText("Drunk driving").first()).toBeVisible();
 
     await page.reload();
-    await expect(page.getByRole("heading", { name: /Taipei Repeat DUI/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Taipei Repeat DUI/ }),
+    ).toBeVisible();
 
     await page.getByTestId("filter-location").fill("不存在路名");
     await page.getByTestId("apply-filters").click();
 
-    await expect(page.getByText("No matching announcement records")).toBeVisible();
+    await expect(
+      page.getByText("No matching announcement records"),
+    ).toBeVisible();
   });
 
   test("匯入管理頁可切換英文介面", async ({ page }) => {
@@ -61,12 +83,16 @@ test.describe("互動式 QA 檢查", () => {
 
     await page.getByTestId("admin-language-en").click();
 
-    await expect(page.getByRole("heading", { name: "Import Admin" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Import Admin" }),
+    ).toBeVisible();
     await expect(page.getByPlaceholder("Enter ADMIN_TOKEN")).toBeVisible();
     await loginPage(page);
     await expect(page.getByText("Government Page Crawl")).toBeVisible();
 
     await page.goto("/");
-    await expect(page.getByRole("heading", { name: /Taipei Repeat DUI/ })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Taipei Repeat DUI/ }),
+    ).toBeVisible();
   });
 });

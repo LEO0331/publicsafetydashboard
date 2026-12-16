@@ -1,14 +1,21 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { jsonNoStore } from "./http";
-import { adminSessions, assertAdminMutation, sessionIdentifier } from "./admin-session";
+import {
+  adminSessions,
+  assertAdminMutation,
+  sessionIdentifier,
+} from "./admin-session";
 import { emitInvalidSessionAudit } from "./auth-audit";
 
 const execFileAsync = promisify(execFile);
 
 export function assertAdmin(request: Request) {
   if (!adminSessions().configured()) {
-    return jsonNoStore({ error: "Admin token is not configured" }, { status: 503 });
+    return jsonNoStore(
+      { error: "Admin token is not configured" },
+      { status: 503 },
+    );
   }
   const identifier = sessionIdentifier(request);
   if (!adminSessions().lookup(identifier, false)) {
