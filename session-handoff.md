@@ -1,3 +1,11 @@
+# Session Handoff — 2026-12-16
+
+Current objective: complete and verify PSD-01–24 in draft PR #24 (engineering/agent-readiness-backlog).
+
+Evidence and per-item limitations: docs/assurance-roadmap.md. ADR: docs/adr/0001-publication-boundary.md. Prior full CI is not final-head verification. Latest checkpoint f240817 passed format/visual generation, expanded coverage, assurance and formal. The final synthetic golden is committed. Do not claim all checks green. Resolve dependency-cruiser zero-module scan, remaining Knip findings, mutmut sandbox mismatch, mutation results, container vulnerabilities and final E2E/Lighthouse. Owner must approve private seed/retention/storage and activate main ruleset. No live data fetch, main modification, merge or deployment performed.
+
+---
+
 # Session Handoff
 
 Last Updated: 2026-11-27

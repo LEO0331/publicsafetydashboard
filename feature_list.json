@@ -1,7 +1,7 @@
 {
   "project": "Taipei Public Safety Dashboard",
-  "lastUpdated": "2026-11-27",
-  "activeFeatureId": null,
+  "lastUpdated": "2026-12-16",
+  "activeFeatureId": "F20",
   "features": [
     {
       "id": "F01",
@@ -497,8 +497,12 @@
       "description": "Bound the review panel height and show the full pending count with bilingual loaded/total text.",
       "priority": 19,
       "status": "completed",
-      "dependsOn": ["F18"],
-      "dependencies": ["F18"],
+      "dependsOn": [
+        "F18"
+      ],
+      "dependencies": [
+        "F18"
+      ],
       "doneCriteria": [
         "Review list uses the announcement panel height limit and supports keyboard scrolling",
         "Pending count respects hidden records and sources; capped results show loaded/total",
@@ -509,6 +513,31 @@
         "Full ./init.sh passed: lint, typecheck, 42 Python tests, 21 Node integration tests, and coverage gates; production build passed",
         "All 15 current Playwright tests passed; targeted authenticated desktop/mobile/keyboard/bilingual/capped-count/empty-state browser verification passed"
       ]
+    },
+    {
+      "id": "F20",
+      "title": "Engineering readiness and publication governance (PSD-01–24)",
+      "name": "Engineering readiness and publication governance (PSD-01–24)",
+      "priority": 20,
+      "status": "in_progress",
+      "dependsOn": [
+        "F19"
+      ],
+      "dependencies": [
+        "F19"
+      ],
+      "doneCriteria": [
+        "All required-quality lanes pass at reviewed head",
+        "Mutation and dependency analysis baselines are valid",
+        "Owner-approved private publication/storage and branch protection"
+      ],
+      "evidence": [
+        "Draft PR #24",
+        "docs/assurance-roadmap.md",
+        "docs/adr/0001-publication-boundary.md",
+        "49 Python and 24 Node integration tests passed at f240817; final release not yet verified"
+      ],
+      "description": "Implement audited engineering backlog with explicit partial and owner-blocked items."
     }
   ],
   "workflowPolicy": {

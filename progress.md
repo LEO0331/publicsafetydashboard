@@ -631,3 +631,8 @@
 - All 15 current Playwright tests passed, including login/logout and expired-session handling. A targeted authenticated browser check passed for actual API count, desktop/mobile bounded and keyboard scrolling, horizontal overflow, bilingual 25-of-42 display, and empty state.
 - Remaining limitation: search, pagination, and review-resolution workflow remain deferred; API still returns only the first 25 rows. No source-data, dependency, or live-deployment changes.
 - Next action: commit and push this verified change to main as authorized; inspect normal CI afterward. Original workspace remains preserved.
+
+
+## 2026-12-16 — Engineering readiness backlog PSD-01–24 (draft PR #24)
+
+Candidate implements publication quarantine, aggregate projections, tombstones, seed synchronization, bounded resource usage, shared validators, module refactors, reproducible locks, formal models and unified CI. See docs/assurance-roadmap.md for exact run evidence and outstanding items. Verified at f240817: 49 Python, 24 integration, 2 property tests, 82% Python combined coverage, 94.92% Node line coverage; zero npm/pip audit findings; TLC and format/visual review passed. Container scan, final browser/Lighthouse, mutation and owner governance remain open. No main merge or deployment.
